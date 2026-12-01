@@ -60,7 +60,7 @@ class SessaoIn(BaseModel):
 
 class ProximaIn(BaseModel):
     material_ids: list[int] = []
-    n: int = 5
+    n: int = 10
 
 
 class EstudoIn(BaseModel):

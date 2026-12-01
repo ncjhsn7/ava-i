@@ -1,0 +1,325 @@
+﻿codigo;trecho;enunciado;A;B;C;D;gabarito;c1_ancoragem (sim/parcialmente/nao);c2_correcao (sim/nao);c3_distratores (0-3);c4_clareza (sim/nao);c5_bloom (lembrar/compreender/aplicar);observacao
+H01;"Material baseadono livroe emslides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, RachidGerraoui, LuísRodrigues Eager Probabilistic Broadcast•comportamento probabilístico –Estimativa E1–tempo passa em Rounds. Infecção ao longo do tempo.–em um Round, um processo infectado infecta uma fração de processos inf = k / N–infé a ""probabilidade de infecção em um round"", chamamos: 𝑝𝐼𝑛𝑓1𝑅–a probabilidade de um processo permanecer não infectadoem um round é (1−𝑝𝐼𝑛𝑓1𝑅)–a probabilidade de um processo não estar infectado apór Rrounds é (1−𝑝𝐼𝑛𝑓1𝑅)!–a probabilidade de um processo estar infectado após Rrounds é ao menos: 𝐸""=1−(1−𝑝𝐼𝑛𝑓1𝑅)!";Em um modelo de gossip por rounds, a probabilidade de um processo ser infectado em um único round é pInf1R. Qual expressão dá a probabilidade de um processo estar infectado após R rounds (estimativa mínima)?;pInf1R^R;1 − (1 − pInf1R)^R;R × pInf1R;(1 − pInf1R)^R;B;;;;;;
+H02;"PUCRS –EscolaPolitécnica–Fernando LuísDotti Para uso exclusivo do aluno.
+SistemasDistribuídosBroadcast-DifusãoFernando LuísDotti PUCRS –EscolaPolitécnica–Fernando LuísDotti Para uso exclusivo do aluno.
+Material baseadono livroe emslides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, RachidGerraoui, LuísRodrigues Tópicos•Broadcast–Confiabilidade•Best effort•Reliable–Regular–Uniforme–Ordem•FIFO•Causal•(total –consenso) PUCRS –EscolaPolitécnica–Fernando LuísDotti Para uso exclusivo do aluno.
+Material baseadono livroe emslides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, RachidGerraoui, LuísRodrigues Tópicos•Broadcast–probabilístico–bizantino PUCRS –EscolaPolitécnica–Fernando LuísDotti Para uso exclusivo do aluno.";Qual das seguintes propriedades faz parte do broadcast confiável?;Probabilístico;FIFO;Causal;Regular;D;;;;;;
+H03;"Comunicação if (my_rank != 0) {sprintf(message, ""Greetings from process %d!"", my_rank);dest = 0;MPI_Send(message, strlen(message)+1, MPI_CHAR, dest, tag, MPI_COMM_WORLD);}else {for (source = 1; source < proc_n; source++) {MPI_Recv(message, 100, MPI_CHAR, source, tag,MPI_COMM_WORLD, &status);printf(""%s\n"", message);}}MPI_Finalize();} Sincronização!Em MPI a sincronização entre os processos pode ser feita, basicamente, de duas formas:!Implícita: através de comunicação bloqueante!Explícita e global: através de barreiras (MPI_Barrier) MPI_Barrier(comm)Função de sincronização global.INcomm:communicator (handle) Ambiente de Programação!Pelo fato do MPI ser desenvolvido sob a abordagem de Message-Passing Library, o ambiente deve oferecer obrigatoriamente a biblioteca de funções e macros sobre a qual os programas MPI são compostos!O ambiente de programação MPI não é definido no padrão MPI de";Em programação com MPI, quais são as duas formas de sincronização entre processos e como cada uma é realizada?;"Implícita, por MPI_Init em cada processo; explícita, por comunicação com MPI_COMM_WORLD.";"Implícita, por comunicação não bloqueante; explícita, por chamadas a MPI_Send em todos os processos.";"Explícita, por comunicação bloqueante; global, por MPI_Finalize ao término do programa.";"Implícita, por comunicação bloqueante; explícita e global, por barreiras (MPI_Barrier).";D;;;;;;
+H04;"Logits (z) 2.0 1.0 0.1 Softmax σ(z)i = ezᵢ/ Σj ezⱼ Probabilidades previstas 10% 24% 66% Pássaro Cachorro Gato Transfer Learning
+• Reaproveitamos pesos de uma rede pré-treinada
+•
+Entrada Camada 1 Camada 2 Camada 3 Camada 4 Nova saída N classes do problema Congeladas: pesos aprendidos no ImageNet Treinada do zero Feature extraction Treina só a nova saída Rápido; bom com pouquíssimos dados Fine-tuning Descongela as últimas camadas Usa learning rate baixo (ex.: 1e-5) Hiperparâmetros
+• Architecture
+• Loss Functions
+• Optimizers
+• Learning Rate
+• Batch Size
+• Activation Functions
+• Nº of Neurons
+• Regularization
+• Early Stop
+• Batch Norm
+• Data Augmentation 13 Loss Functions";Em uma rede pré-treinada reaproveitada via transfer learning, as camadas iniciais ficam congeladas e apenas a nova camada de saída (com N classes do problema) é treinada. Em qual situação essa estratégia de feature extraction é mais indicada?;Quando há pouquíssimos dados disponíveis e se deseja um treinamento rápido;Quando há muitos dados e se deseja ajustar todos os pesos com learning rate alto;Quando a rede precisa ser treinada do zero em todas as camadas;Quando se deseja descongelar as últimas camadas usando learning rate baixo, como 1e-5;A;;;;;;
+H05;"• Mestre / Escravo Modelos de Programação
+• Conjunto de Trabalho ( Work Pool)
+• Conjunto de tarefas disponibilizado por uma estrutura de dados global
+• Facilita o balanceamento de carga
+• Necessita sincronização no acesso aos dados
+• Alto nível de comunicação entre os processos Modelos de Programação
+• Conjunto de Trabalho ( Work Pool) Modelos de Programação
+• Divisão e Conquista (Divide and Conquer )
+• Divisão de uma tarefa em tarefas menores atribuindo-as a processos filhos
+• Estrutura baseada em árvore
+• Integração de resultados de forma recursiva
+• Dificuldade de obter um balanceamento de carga adequado na divisão das tarefas Modelos de Programação
+• Divisão e Conquista Modelos de Programação
+• Fases Paralelas (Phase Parallel )
+• Executa repetidamente três fases:
+1. Computação local 2. Teste condição de parada 3. Troca de dados para conervgência";"Qual das seguintes afirmações descreve corretamente a principal vantagem do modelo de Programação ""Conjunto de Trabalho (Work Pool)""?";Dificuldade de obter um balanceamento de carga adequado na divisão das tarefas.;Facilita o balanceamento de carga.;Necessita sincronização no acesso aos dados.;Exige alto nível de comunicação entre os processos.;B;;;;;;
+H06;"OpenMP Disponibilidade de OpenMP Consórcio de fabricantes de HW/SW:
+(Compaq), HP, IBM, Intel, SGI, SUN.
+PGI, KAI, PSR, Absoft DOE, NAG, ASCI, ...
+Compiladores OpenMP complient PGI Intel gcc 4.3.0 (SVN) OpenMP Paralelização em OpenMP Identiﬁque seus laços “pesados”;
+Distribua-os:
+Versão seqüencial double res[10000];
+for (i=0 ; i<10000 ; i++) calculo_pesado(&res[i]);
+Versão paralela double res[10000];
+#pragma omp parallel for for (i=0 ; i<10000 ; i++) calculo_pesado(&res[i]);
+OpenMP Comunicação entre threads Via a memória compartilhada .
+Possibilidade de deﬁnir as variáveis compartilhadas.
+Necessidade de sincronizar os acessos.
+isso implica em sobrecusto ;
+OpenMP esconde isso ao programador;
+necessidade de projetar o algoritmo (distribuição dos dados, volume de acessos remotos...).
+OpenMP 5 categorias de diretivas Regiões paralelas;
+omp parallel Compartilhamento dos dados;";Em qual das alternativas abaixo a descrição do comportamento da diretiva '#pragma omp parallel for' está correta?;A diretiva garante que cada iteração seja executada por um thread distinto sem causar condições de corrida.;Cada thread executa todo o laço sequencialmente.;Os threads podem interferir quando escrevem no mesmo elemento de 'res'.;O compilador cria automaticamente um barrier depois de cada iteração.;A;;;;;;
+H07;"• Optimizers
+• Learning Rate
+• Batch Size
+• Activation Functions
+• Nº of Neurons
+• Regularization
+• Early Stop
+• Batch Norm
+• Data Augmentation 35 Regularization
+• Vimos duas formas de aplicar regularização – L1 (Lasso): 𝐽 𝑤 =σ𝑖=1 𝑁 መ𝑓 𝑥 𝑖 −𝑓 𝑥 𝑖 2 +𝜆σ𝑗=0 𝑚 |𝑤𝑗| – L2 (Ridge): 𝐽 𝑤 =σ𝑖=1 𝑁 መ𝑓 𝑥 𝑖 −𝑓 𝑥 𝑖 2 +𝜆σ𝑗=0 𝑚 𝑤𝑗 2
+• Funcionam do mesmo jeito para redes neurais!
+36 Regularization
+• Dropout 37 Hiperparâmetros
+• Architecture
+• Loss Functions
+• Optimizers
+• Learning Rate
+• Batch Size
+• Activation Functions
+• Nº of Neurons
+• Regularization
+• Early Stop
+• Batch Norm
+• Data Augmentation 38 Early Stop
+• O processo de otimização de uma rede neural é estocástico –Vários mínimos locais – Alguns melhores que outros
+• Temos dois problemas:
+– Melhor modelo pode não ser o da última iteração – Modelo pode ficar treinando infinitamente para procurar a melhor solução 39 Early Stop";Por que, ao treinar uma rede neural, o modelo de melhor desempenho nem sempre é o obtido na última iteração?;Porque o gradiente descendente sempre converge para o mínimo global, que é alcançado cedo.;Porque a função de custo cresce a cada iteração, tornando a última sempre a pior.;Porque o treinamento é estocástico e existem vários mínimos locais, alguns melhores que outros.;Porque o número de neurônios muda a cada iteração, alterando a arquitetura do modelo.;C;;;;;;
+H08;"Algorithm 3.12: Broadcast with Sequence Number Implements:
+FIFOReliableBroadcast, instance frb.
+upon event ⟨frb,Init ⟩do lsn :=0;
+next :=[1]N ;
+upon event ⟨frb,Broadcast |m ⟩do lsn :=lsn +1 ;
+trigger ⟨rb,Broadcast |[DATA ,self ,m , lsn]⟩;
+upon event ⟨rb,Deliver |p,[DATA ,s, m, sn ]⟩do pending :=pending ∪{(s, m, sn )};
+while exists (s, m ′ ,s n ′ )∈ pending such that sn′ = next [s]do next [s]:=next [s]+1 ;
+pending :=pending \{ (s, m ′ ,s n ′ )};
+trigger ⟨frb,Deliver |s,m′ ⟩;";O que o array 'next' representa no algoritmo de Broadcast com Sequência de Número?;O total de mensagens pendentes de cada remetente.;O próximo número de sequência esperado de cada remetente para garantir a ordem FIFO.;O próximo número de sequência a ser entregue ao aplicativo.;O próximo número de sequência a ser atribuído a uma nova mensagem de broadcast.;B;;;;;;
+H09;"As iterações são distribuídas entre as threads.
+Tem uma barreira no ﬁnal do laço.
+omp for é complementado pela diretiva schedule para especiﬁcar como fazer a distribuição.
+OpenMP omp for schedule omp for schedule(static [, step]) : distribuição estática das iterações por bloco (de tamanho ’step’) entre as threads;
+ompforschedule(dynamic[,step]) : distribuição“dinâmica” (cíclica) das iterações por bloco entre as threads;
+omp for schedule(guided [, step]) : distribuição estática das iterações por bloco entre as threads; o tamanho do bloco diminui a medida que o cálculo anda;
+omp for schedule(runtime) : o escalonamento dos laços é deixado para ser determinado à execução (OMP_SCHEDULE).
+OpenMP Exemplo comparativo OMP PARALLEL #pragma omp parallel { int th_id = omp_get_thread_num();
+int nb_th = omp_get_num_threads();
+int inicio = th_id * 10000 / nb_th;
+int ﬁm = (th_id+1)*10000 / nb_th;";Em um laço paralelizado com omp for, o programador quer que o tamanho dos blocos de iterações atribuídos às threads diminua à medida que o cálculo avança. Qual cláusula schedule corresponde a esse comportamento?;schedule(static, step);schedule(runtime);schedule(dynamic, step);schedule(guided, step);D;;;;;;
+H10;"Material baseadono livroe emslides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, RachidGerraoui, LuísRodrigues Byzantine Broadcast•mecanismos de criptografia,frequentemente utilizados nesta classe de sistemas, ajudam mas não são suficientes:–um remetente com defeito arbitrário, ao fazer uma difusão, podeassinar mensagens diferentes para processos diferentes•não existe variante ""uniforme"" de propriedades:–o processo bizantino pode agir arbitrariamente e nenhum mecanismo pode dar garantias com relação a suas ações PUCRS –EscolaPolitécnica–Fernando LuísDotti Para uso exclusivo do aluno.";Em um sistema com processos bizantinos, por que o uso de criptografia (como assinaturas digitais) não é suficiente para garantir as propriedades de uma difusão (broadcast)?;Porque assinaturas digitais não conseguem identificar qual processo enviou cada mensagem recebida.;Porque um remetente com defeito arbitrário pode assinar mensagens diferentes para processos diferentes ao fazer uma difusão.;Porque processos bizantinos sempre descartam as mensagens assinadas que recebem de outros processos.;Porque a criptografia só funciona em sistemas síncronos, nos quais os atrasos de mensagens são limitados.;B;;;;;;
+H11;"variáveis estáticas;
+variáveis globais.
+Variáveis privadas a cada thread:
+variáveis locais a um bloco;
+variáveis alocadas na pilha de um procedimento chamado por uma seção paralela.
+OpenMP Alterar o compartilhamento de dados Existem cláusulas para especiﬁcar, variável por variável, o que compartilhar.
+As cláusulas completam as diretivas omp parallel,omp sections ou omp for .
+shared( toto ) especiﬁca que a variável ’toto’ é compartilhada;
+private( titi ) especiﬁca que a variável ’titi’ é privada: cria uma cópia privada em cada thread;
+default(private) edefault(shared) existem também.
+OpenMP Distribuição de trabalho for pode ser anotado para ser distribuído.
+OMP FOR int i; #deﬁne N 1000 #pragma omp parallel #pragma omp for for (i=0 ; i<N ; i++) { calculo_pesado(i);
+As iterações são distribuídas entre as threads.
+Tem uma barreira no ﬁnal do laço.";Em uma região paralela, um laço for de 1000 iterações é anotado com #pragma omp for. Qual afirmação descreve corretamente o que acontece na execução?;As iterações são distribuídas entre as threads, mas cada thread segue sem esperar as demais ao final do laço.;Cada thread executa todas as 1000 iterações do laço, repetindo o cálculo pesado para cada uma delas.;A thread mestre executa todas as iterações em sequência, e as demais threads ficam aguardando a conclusão.;As iterações são distribuídas entre as threads, e há uma barreira no final do laço que sincroniza todas elas.;D;;;;;;
+H12;"Correctness. The properties of best-effort broadcast are trivially derived from the properties of the underlying perfect point-to-point links. The no creation property follows directly from the corresponding property of perfect links. The same applies to no duplication ,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d cast by different processes are unique. Va l i d i t y is derived from the reliable delivery property and the fact that the sender sends the message to every other process in the system.
+p q r s beb −deliver beb −deliver beb −deliver beb −deliver beb −broadcast Figure 3.1: Sample execution of basic broadcast 76 3 Reliable Broadcast Algorithm 3.1: Basic Broadcast Implements:
+BestEffortBroadcast, instancebeb.
+PerfectPointToPointLinks, instancepl.
+upon event ⟨beb,Broadcast |m⟩do forallq∈Πdo trigger⟨pl,Send|q, m⟩;";Um processo deseja fazer uma difusão best-effort de uma mensagem m para o conjunto de processos Π. Como o algoritmo básico de broadcast realiza essa difusão?;Envia m, por enlaces ponto a ponto perfeitos, diretamente a cada processo de Π.;Envia m a um processo coordenador, que se encarrega de distribuí-la aos demais processos.;Entrega m localmente e só envia a mensagem aos demais após receber confirmações de todos.;Envia m ao vizinho seguinte de um anel lógico, que repassa a mensagem adiante.;A;;;;;;
+H13;"• Executa repetidamente três fases:
+1. Computação local 2. Teste condição de parada 3. Troca de dados para conervgência
+• Overhead de comunicação (processos se comunicam no mesmo período de tempo)
+• Nas fases 2 e 3 Modelos de Programação
+• Fases Paralelas ( Phase Parallel ) Modelos de Programação Exemplo de Modelagem
+• Como paralelizar a ordenação de um grande vetor ?
+• Questões:
+• Paradigma de comunicação ?
+• Modelagem?
+• Distribuição de partes do vetor entre os processos ?
+• Replicação de dados ?
+• Número de processos ?
+• Número de processadores ?
+• Onde alocar cada processo ?
+Problema
+• Conjunto de trabalho
+• Mestre / Escravo
+• Pipeline
+• Fases Paralelas
+• Divisão e conquista Modelos de Programação
+• Modelagem
+• O vetor encontra-se em uma área de memória compartilhada pelos processos
+• Cada processo acessa esta área e ordena uma parte do vetor";No modelo de fases paralelas, cada processo repete um ciclo de três fases. Qual é a ordem correta dessas fases?;Teste da condição de parada, distribuição e computação local;Divisão do vetor, ordenação local e junção dos resultados;Troca de dados, computação local e teste da condição de parada;Computação local, teste da condição de parada e troca de dados;D;;;;;;
+H14;"3.5.1 Speciﬁcation The stubborn broadcast abstraction hides a retransmission mechanism and delivers every message that is broadcast by a correct process an inﬁnite number of times, PUCRS –EscolaPolitécnica–Fernando LuísDotti -Copyright –direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues Algorithm (urb) -Majority-Ack Exercício: Prove as propriedades de URB broadcast PUCRS –EscolaPolitécnica–Fernando LuísDotti -Copyright –direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.";Em um sistema distribuído, a abstração de stubborn broadcast esconde um mecanismo de retransmissão. Qual é o comportamento que ela garante para uma mensagem difundida por um processo correto?;A mensagem é entregue somente se a maioria dos processos enviar confirmação (ack).;A mensagem é entregue um número infinito de vezes, graças à retransmissão oculta.;A mensagem é entregue exatamente uma vez a cada processo correto, evitando duplicatas.;A mensagem é entregue a todos os processos na mesma ordem total, mesmo com falhas.;B;;;;;;
+H15;"variáveis estáticas;
+variáveis globais.
+Variáveis privadas a cada thread:
+variáveis locais a um bloco;
+variáveis alocadas na pilha de um procedimento chamado por uma seção paralela.
+OpenMP Alterar o compartilhamento de dados Existem cláusulas para especiﬁcar, variável por variável, o que compartilhar.
+As cláusulas completam as diretivas omp parallel,omp sections ou omp for .
+shared( toto ) especiﬁca que a variável ’toto’ é compartilhada;
+private( titi ) especiﬁca que a variável ’titi’ é privada: cria uma cópia privada em cada thread;
+default(private) edefault(shared) existem também.
+OpenMP Distribuição de trabalho for pode ser anotado para ser distribuído.
+OMP FOR int i; #deﬁne N 1000 #pragma omp parallel #pragma omp for for (i=0 ; i<N ; i++) { calculo_pesado(i);
+As iterações são distribuídas entre as threads.
+Tem uma barreira no ﬁnal do laço.";Em um programa OpenMP, um desenvolvedor quer que cada thread tenha sua própria cópia independente da variável 'titi', enquanto 'toto' deve continuar sendo uma única variável acessada por todas as threads. Qual combinação de cláusulas nas diretivas paralelas atende a esse requisito?;private(toto) shared(titi);private(toto) private(titi);shared(toto) shared(titi);shared(toto) private(titi);D;;;;;;
+H16;"• Distribuição de probabilidade para cada hiperparâmetro
+• Budget computacional
+•
+Otimização Bayesiana
+• Usa tentativas anteriores para escolher a próxima
+•
+1. Treinar a rede com hiperparâmetros h 2. Registrar o par (h, loss de validação) 3. Modelo substituto estima loss(h) e incerteza 4. Função de aquisição escolhe o próximo h promissor Repete até o budget acabar Melhor Alternativa
+• Depende… (Sem almoço grátis em ML);
+• Regra de ouro:
+– Random Search seguido de um ajuste-fino manual usualmente traz bons resultados";Em uma otimização bayesiana de hiperparâmetros, qual é a responsabilidade da função de aquisição a cada iteração?;Registrar o par (h, loss de validação) de cada treinamento, para que o histórico de tentativas seja armazenado.;Definir, antes da busca, a distribuição de probabilidade de cada hiperparâmetro, sem alterar a escolha com base em tentativas passadas.;Escolher o próximo conjunto de hiperparâmetros promissor, com base na loss e na incerteza estimadas pelo modelo substituto.;Sortear novos hiperparâmetros de forma independente das tentativas anteriores, como ocorre no random search clássico.;C;;;;;;
+H17;"• Impossível escrever a fórmula dos gradientes manualmente para cada um dos parâmetros
+• Backpropagation
+• Aplicação recursiva da regra da cadeia por um grafo computacional para calcular os gradientes de todas as entradas/parâmetros/pontos intermediários
+• Implementações atuais possuem estrutura de grafo
+• Nodos implementam API backward() e forward()
+• Forward: computa os resultados de uma operação e salva valores intermediários necessários para cálculo do gradiente em memória
+• Backward: aplica a regra da cadeia para calcular o gradiente da função de custo com relação as entradas 60 Resumindo
+• Neurônios em uma rede são dispostos em camadas. Elas podem ser de diferentes tipos, não apenas as totalmente conectadas
+• A abstração de camada tem a propriedade desejável de permitir a utilização de código vetorial eficiente (multiplicação de matrizes!)
+• Quanto maior a rede, melhor!";Qual é a principal função do método forward() em um nó de um grafo computacional?;Calcular a derivada da função de custo em relação à saída do nó.;Computar os resultados de uma operação e armazenar valores intermediários necessários para o cálculo do gradiente em memória.;Inicializar os pesos do nó antes do treinamento.;Aplicar a regra da cadeia para propagar gradientes para os nós anteriores.;B;;;;;;
+H18;"OpenMP Disponibilidade de OpenMP Consórcio de fabricantes de HW/SW:
+(Compaq), HP, IBM, Intel, SGI, SUN.
+PGI, KAI, PSR, Absoft DOE, NAG, ASCI, ...
+Compiladores OpenMP complient PGI Intel gcc 4.3.0 (SVN) OpenMP Paralelização em OpenMP Identiﬁque seus laços “pesados”;
+Distribua-os:
+Versão seqüencial double res[10000];
+for (i=0 ; i<10000 ; i++) calculo_pesado(&res[i]);
+Versão paralela double res[10000];
+#pragma omp parallel for for (i=0 ; i<10000 ; i++) calculo_pesado(&res[i]);
+OpenMP Comunicação entre threads Via a memória compartilhada .
+Possibilidade de deﬁnir as variáveis compartilhadas.
+Necessidade de sincronizar os acessos.
+isso implica em sobrecusto ;
+OpenMP esconde isso ao programador;
+necessidade de projetar o algoritmo (distribuição dos dados, volume de acessos remotos...).
+OpenMP 5 categorias de diretivas Regiões paralelas;
+omp parallel Compartilhamento dos dados;";Em um programa em C, um laço for com 10000 iterações chama calculo_pesado(&res[i]) para cada posição de um vetor res. Ao colocar a diretiva #pragma omp parallel for logo antes desse laço, qual é o efeito?;Para cada iteração é criado um processo separado, com cópia própria do vetor res, o que elimina o uso de memória compartilhada.;O laço continua sendo executado em uma única thread, mas o programa principal deixa de esperar pelo seu término.;As iterações do laço são divididas entre várias threads, que calculam posições diferentes do vetor res simultaneamente.;Cada thread executa o laço inteiro, de modo que todas as 10000 iterações são repetidas em cada uma delas.;C;;;;;;
+H19;"Material baseadono livroe emslides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, RachidGerraoui, LuísRodrigues TO-broadcast TO-broadcast Consenso BE-broadcast Perfect p2p links Reliable-broadcast to-requestto-deliver ordena Cada msg do rb entreguetem id único.Consenso de sequencias de ids aplicação 1234 pending PUCRS –EscolaPolitécnica–Fernando LuísDotti -Copyright –direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Material baseadono livroe emslides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, RachidGerraoui, LuísRodrigues Round aquiéumainstânciade consenso PUCRS –EscolaPolitécnica–Fernando LuísDotti -Copyright –direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.";Qual garantia é fornecida pelo broadcast confiável (rb) quanto às mensagens enviadas?;As mensagens são entregues na mesma ordem em que foram enviadas.;As mensagens podem ser entregues múltiplas vezes.;As mensagens são entregues apenas uma vez, mas não há garantia de identificação.;Cada mensagem é entregue com um identificador único.;D;;;;;;
+H20;MPIMessage Passing Interfaceadaptado de material doProf. Celso Maciel da Costa Sumário!Introdução!Modelo de Programa!Expressão do Paralelismo!Comunicação!Sincronização!Ambiente de Programação!Ambiente de Execução!Conclusão Introdução!MPI é uma biblioteca de funções e macros que pode ser utilizada em linguagens como C, FORTRAN ou C++!MPI é um sistema complexo, compreendendo 129 funções, com grande quantidade de parâmetros e variantes!O MPI standard surgiu a partir da idéia de se padronizar as diversas bibliotecas de troca de mensagens existentes criando um sistema estável, eficiente e principalmente portável!Essa padronização surgiu a partir da criação do Message Passing Interface Forum criado no Workshop on Standards for Message Passing in a Distribuited Memory Environment em 1992 Modelo de Programa (1)!O modelo de programa em MPI se caracteriza pela troca de mensagens implementada;Qual era a ideia por trás da criação do padrão MPI em relação às bibliotecas de troca de mensagens já existentes?;Substituir a troca de mensagens por memória compartilhada entre os processos.;Padronizar essas bibliotecas em um sistema estável, eficiente e portável.;Eliminar a necessidade de funções de comunicação entre os processos.;Restringir a troca de mensagens a uma única linguagem de programação.;B;;;;;;
+H21;"Algorithm 3.12: Broadcast with Sequence Number Implements:
+FIFOReliableBroadcast, instance frb.
+upon event ⟨frb,Init ⟩do lsn :=0;
+next :=[1]N ;
+upon event ⟨frb,Broadcast |m ⟩do lsn :=lsn +1 ;
+trigger ⟨rb,Broadcast |[DATA ,self ,m , lsn]⟩;
+upon event ⟨rb,Deliver |p,[DATA ,s, m, sn ]⟩do pending :=pending ∪{(s, m, sn )};
+while exists (s, m ′ ,s n ′ )∈ pending such that sn′ = next [s]do next [s]:=next [s]+1 ;
+pending :=pending \{ (s, m ′ ,s n ′ )};
+trigger ⟨frb,Deliver |s,m′ ⟩;";No algoritmo de difusão FIFO baseada em número de sequência, um processo recebe via difusão confiável as mensagens (s, m, sn). Se next[s] = 3 e chegam, nessa ordem, as mensagens de s com sn = 4 e depois sn = 3, o que ocorre?;A mensagem sn = 4 fica em pending e só é entregue na próxima chegada de uma mensagem de s, mesmo que não seja sn = 3.;"A mensagem sn = 4 fica em pending; ao chegar sn = 3, entrega-se sn = 3, next[s] vira 4, e então sn = 4 é entregue e next[s] vira 5.";A mensagem sn = 4 é entregue imediatamente, pois chegou primeiro, e a de sn = 3 é descartada por estar atrasada.;As duas mensagens são entregues ao chegar sn = 3, mas next[s] avança apenas uma vez, passando para 4.;B;;;;;;
+H22;"• Distribuição de probabilidade para cada hiperparâmetro
+• Budget computacional
+•
+Otimização Bayesiana
+• Usa tentativas anteriores para escolher a próxima
+•
+1. Treinar a rede com hiperparâmetros h 2. Registrar o par (h, loss de validação) 3. Modelo substituto estima loss(h) e incerteza 4. Função de aquisição escolhe o próximo h promissor Repete até o budget acabar Melhor Alternativa
+• Depende… (Sem almoço grátis em ML);
+• Regra de ouro:
+– Random Search seguido de um ajuste-fino manual usualmente traz bons resultados";Qual é a sequência correta de etapas na otimização bayesiana de hiperparâmetros?;"1. Treinar a rede com hiperparâmetros h
+2. Registrar o par (h, loss de validação)
+4. Função de aquisição escolhe o próximo h promissor
+3. Modelo substituto estima loss(h) e incerteza
+Repete até o budget acabar";"1. Treinar a rede com hiperparâmetros h
+3. Modelo substituto estima loss(h) e incerteza
+4. Função de aquisição escolhe o próximo h promissor
+2. Registrar o par (h, loss de validação)
+Repete até o budget acabar";"1. Treinar a rede com hiperparâmetros h
+3. Modelo substituto estima loss(h) e incerteza
+2. Registrar o par (h, loss de validação)
+4. Função de aquisição escolhe o próximo h promissor
+Repete até o budget acabar";"1. Treinar a rede com hiperparâmetros h
+2. Registrar o par (h, loss de validação)
+3. Modelo substituto estima loss(h) e incerteza
+4. Função de aquisição escolhe o próximo h promissor
+Repete até o budget acabar";D;;;;;;
+H23;"• É calculado pela razão entre o melhor tempo sequencial e o tempo da versão paralela )
+• 𝑆𝑈𝑝(𝑤) = 𝑇(𝑤) 𝑇𝑝(𝑤)
+• Onde p é o número de unidades ativas utilizadas e w o trabalho que foi calculado Fator de Aceleração (Speed-Up) Análise de Speed-Up Speed-Up (Fator de Aceleração) 0 2 4 6 8 10 12 14 16 18 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 Número de unidades ativas Speed-Up Teórico Real
+• Se SU > 1 a versão paralela reduziu o tempo de execução (ficou mais rápido que a sequencial) e se SU < 1 a versão paralela aumentou o tempo de execução (ficou mais lenta que a seqüencial )
+• Cada aplicação tem a sua curva (mais ou menos acentuada) dependendo do trabalho e da incidência de complicadores (aplicação mais ou menos amarrada)";Uma aplicação paralela executada com 8 unidades ativas apresenta Speed-Up (razão entre o melhor tempo sequencial e o tempo paralelo) igual a 0,7. O que isso indica?;A versão paralela ficou mais rápida que a sequencial, pois o Speed-Up é positivo.;A versão paralela ficou mais lenta que a sequencial, pois o tempo paralelo é maior que o melhor tempo sequencial.;A versão paralela teve desempenho ideal, pois o Speed-Up se aproxima do valor 1.;A versão paralela reduziu o tempo em 70% em relação à sequencial, pois o Speed-Up mede a fração de tempo economizada.;B;;;;;;
+H24;"exemplo: op = ’+’ cada thread terá uma cópia da(s) variável(is) deﬁnidas em ’list’ com a devida inicialização;
+ela efetuará a soma local com sua cópia;
+ao sair da seção paralela, as somas locais serão automaticamente adicionadas na variavél global.
+OpenMP Exemplo de redução Redução #include <omp.h> #deﬁne NUM_THREADS 4 void main( ) { int i, tmp, res = 0;
+#pragma omp parallel for reduction(+:res) private(tmp) for (i=0 ; i< 10000 ; i++) { tmp = Calculo( );
+res += tmp ;
+} printf(“O resultado vale %d´´, res) ;
+} Obs: os índices de laços sempre são privados.
+OpenMP Distribuição de trabalho (2) Pode-se usar omp section quando não se usam laços:
+OMP SECTIONS #pragma omp parallel #pragma omp sections { Calculo1( );
+#pragma omp section Calculo2( );
+#pragma omp section Calculo3( );
+} As seções são distribuídas entre as threads.";What happens to the variable 'res' after the parallel for loop in the OpenMP reduction example finishes?;Each thread keeps its own value of res, which is discarded after the loop.;The variable res is set to the maximum value among all threads.;The values computed by each thread are summed and the result is stored in the shared variable res.;The variable res remains uninitialized because it is not explicitly set.;C;;;;;;
+H25;"• Desta forma garantimos:
+–Melhor generalização – Mais dados para treinamento Data Augmentation Data Augmentation
+• Podemos aplicar com diferentes modalidades:
+–Dados Tabulares (Ex: SMOTE) –Dados Visuais –Dados Textuais (NLPAug) Hiperparâmetros
+• Como procurer pelos melhores Hiperparâmetros:
+– Tuning Manual – Grid Search – Random Search 50 Tuning Manual
+• Definir conjunto de hiperparâmetros
+• Analisar resultados da rede e ajustar conforme as métricas em validação 51 Qual a próxima taxa de LR para testarmos?
+a) 0.2 b) 10−4 c) 10−8 Grid Search
+• Definir conjuntos de valores possíveis para cada Hiperparâmetro
+• Treinar uma rede para cada combinação
+• Ex:
+– Learning rate: {0.1, 0.001, 0.00001} – Hidden layers: {(10,10), (10,5), (20,5)} – Activation function:
+{sigmoid, ReLU, LeakyReLU} 52 Random Search
+• Distribuição de probabilidade para cada hiperparâmetro
+• Budget computacional";Em uma busca de hiperparâmetros por Grid Search, definem-se os conjuntos de valores para learning rate {0.1, 0.001, 0.00001}, camadas ocultas {(10,10), (10,5), (20,5)} e função de ativação {sigmoid, ReLU, LeakyReLU}. Quantas redes serão treinadas?;27 redes, uma para cada combinação possível dos valores dos três hiperparâmetros;3 redes, pois o número de redes é igual ao número de valores de cada conjunto;Um número definido pelo budget computacional, com valores sorteados de distribuições de probabilidade;9 redes, pois cada hiperparâmetro varia separadamente enquanto os demais ficam fixos;A;;;;;;
+H26;Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues Broadcast(... PULAMOS TUDO ISSO ...) Stubborn Fail-recovery algorithm Logged best-effot broadcast Fail recovery algorithm Logged ur broadcast Probabilistic broadcast Não provêem garantias determinísticas, mas probabilísticas Para aplicações que não requerem confiabilidade total Disseminação epidemica PUCRS –EscolaPolitécnica–Fernando LuísDotti -Copyright –direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.;Qual das seguintes afirmativas melhor descreve as garantias oferecidas pelos algoritmos de broadcast probabilístico?;Garantias determinísticas de entrega de mensagens.;Nenhuma garantia de entrega.;Garantias determinísticas e probabilísticas simultaneamente.;Garantias probabilísticas de entrega de mensagens.;D;;;;;;
+H27;"#pragma omp section Calculo2( );
+#pragma omp section Calculo3( );
+} As seções são distribuídas entre as threads.
+OpenMP Sincronizações Existe várias instruções para sincronizar os acessos à memóra compartilhada:
+seção crítica #pragma omp critical {. . . } Apenas uma thread pode executar a SC num dado momento.
+atomicidade versão “light” da SC.
+funciona apenas para a próxima instrução de acesso à memória.
+barreira :
+#pragma omp barrier barreiras implícitas nos ﬁns das seções paralelas!
+master e ordered .
+#pragma omp ordered: impõe a ordem de execução seqüêncial.
+#pragma omp master: apenas a thread master executa o bloco.
+OpenMP Funções de biblioteca para o run-time Não são diretivas!
+Funções para setar/consultar parâmetros durante a execucão:
+número de threads: omp_set_num_threads , omp_get_num_threads ;
+número de processadores: omp_num_procs( ) .";Em OpenMP, qual diretiva deve ser usada para que um bloco de código seja executado por apenas uma thread de cada vez, evitando conflitos no acesso à memória compartilhada?;barrier, que faz todas as threads aguardarem umas às outras;critical, que permite que apenas uma thread execute o bloco por vez;ordered, que impõe a execução em ordem sequencial das iterações;master, que faz somente a thread master executar o bloco;B;;;;;;
+H28;"•
+Acurácia de validação por passo de treino 68% s/ BN 74% c/ BN 30% 40% 50% 60% 70% 80% 0 5 10 15 20 25 30 Hiperparâmetros
+• Architecture
+• Loss Functions
+• Optimizers
+• Learning Rate
+• Batch Size
+• Activation Functions
+• Nº of Neurons
+• Regularization
+• Early Stop
+• Batch Norm
+• Data Augmentation 44 Data Augmentation
+• Queremos sempre que o modelo generalize
+• Mas somos limitados aos exemplos coletados
+• Como ensinar para rede que todas as imagens abaixo são de gatos?
+45 Data Augmentation
+• Aumentando de forma sintética o conjunto de dados 46 Data Augmentation
+• Desta forma garantimos:
+–Melhor generalização – Mais dados para treinamento Data Augmentation Data Augmentation";Um modelo de classificação de imagens foi treinado com apenas 200 fotos de gatos e tem dificuldade em reconhecer gatos em fotos novas. Qual estratégia tende a melhorar a generalização desse modelo?;Descartar as fotos com fundo mais complexo, deixando apenas exemplos simples para o treino.;Criar exemplos sintéticos a partir das fotos existentes, ampliando o conjunto de treino.;Usar as mesmas 200 fotos por mais épocas de treino, já que a rede verá cada exemplo com mais frequência.;Aumentar o número de neurônios da rede para que ela memorize melhor as 200 fotos de treino.;B;;;;;;
+H29;"Busca Heurística: o algoritmo A* O A* é um algoritmo de busca informada que encontra o caminho de menor custo entre um nó inicial e um nó objetivo. Ele avalia cada nó n pela função f(n) = g(n) + h(n), em que g(n) é o custo acumulado desde o início e h(n) é uma estimativa do custo restante até o objetivo.
+Heurística admissível Uma heurística é admissível quando nunca superestima o custo real até o objetivo. Com uma heurística admissível, a busca em árvore A* é ótima. A distância em linha reta é um exemplo clássico de heurística admissível em problemas de rotas.
+Heurística consistente Uma heurística é consistente (ou monótona) quando, para todo nó n e sucessor n' com custo de passo c, vale h(n) <= c + h(n'). Toda heurística consistente é admissível, e a consistência garante a otimalidade da busca em grafo.";Um algoritmo A* que utiliza uma heurística consistente garante que:;O caminho encontrado pelo A* é sempre o de menor custo.;A heurística pode superestimar o custo real até o objetivo.;O caminho pode ter custo maior que o mínimo.;O algoritmo sempre termina.;A;;;;;;
+H30;"• Após cada fase de ordenação local e troca, testo a condição de parada Fases Paralelas
+• Modelagem
+• Subdivisão do vetor em partes menores a serem ordenadas por processos filhos da árvore
+• Profundidade da árvore dada por um valor de quebra
+• Número de processos utilizados depende do tamanho do vetor a ser ordenado Divisão e Conquista
+• Considerando máquinas agreadas (troca de mensagens)
+• Mestre / Escravo
+• Pipeline
+• Fases Paralelas
+• Divisão e conquista Análise de Desempenho Métricas de Avaliação
+• Indica quantas vezes o programa paralelo ficou mais rápido que a versão sequencial
+• É calculado pela razão entre o melhor tempo sequencial e o tempo da versão paralela )
+• 𝑆𝑈𝑝(𝑤) = 𝑇(𝑤) 𝑇𝑝(𝑤)";Ao avaliar o desempenho de uma versão paralela de um programa, o speedup é calculado como a razão entre o melhor tempo sequencial e o tempo da versão paralela. Se o melhor tempo sequencial é de 80 s e a versão paralela leva 20 s, qual é o speedup e o que ele indica?;Speedup igual a 4, indicando que o programa paralelo ficou 4 vezes mais rápido que a versão sequencial;Speedup igual a 60, indicando que o programa paralelo economizou 60 s em relação à versão sequencial;Speedup igual a 0,25, indicando que o programa paralelo ficou 4 vezes mais rápido que a versão sequencial;Speedup igual a 4, indicando que o programa paralelo utilizou 4 processos na execução;A;;;;;;

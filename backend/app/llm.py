@@ -235,31 +235,41 @@ def _gemini(prompt: str, max_tokens: int, json_mode: bool = True, schema: dict |
     import urllib.request
     import urllib.error
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo or config.GEMINI_MODEL}:generateContent"
+    nome_modelo = modelo or config.GEMINI_MODEL
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{nome_modelo}:generateContent"
+    # Gemini 2.x desliga o raciocínio com thinkingBudget=0; a família 3.x usa thinkingLevel.
+    if nome_modelo.startswith("gemini-2"):
+        pensamento = {"thinkingBudget": 0}
+    else:
+        pensamento = {"thinkingLevel": "minimal"}
     gen = {
         "temperature": temperatura,
         "maxOutputTokens": max(max_tokens, 2048),
-        "thinkingConfig": {"thinkingBudget": 0},
+        "thinkingConfig": pensamento,
     }
     if json_mode:
         gen["responseMimeType"] = "application/json"
         if schema:
             gen["responseSchema"] = schema
-    corpo = json.dumps({
-        "contents": [{"parts": _partes_gemini(prompt, imagem)}],
-        "generationConfig": gen,
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=corpo,
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": config.GEMINI_API_KEY,
-        },
-    )
+    partes = _partes_gemini(prompt, imagem)
+
+    def _req():
+        corpo = json.dumps({
+            "contents": [{"parts": partes}],
+            "generationConfig": gen,
+        }).encode("utf-8")
+        return urllib.request.Request(
+            url,
+            data=corpo,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": config.GEMINI_API_KEY,
+            },
+        )
+
     import time
 
-    nome_modelo = modelo or config.GEMINI_MODEL
+    req = _req()
     dados = None
     for tentativa in range(3):
         try:
@@ -268,6 +278,15 @@ def _gemini(prompt: str, max_tokens: int, json_mode: bool = True, schema: dict |
             break
         except urllib.error.HTTPError as e:
             detalhe = e.read().decode("utf-8", "ignore")
+            if e.code == 400 and tentativa < 2 and ("thinkingConfig" in gen or "responseSchema" in gen):
+                # Argumento não aceito por este modelo: tira primeiro o thinkingConfig, depois o schema.
+                _registrar_falha(f"400 do Gemini ({nome_modelo}); removendo parâmetro opcional", detalhe)
+                if "thinkingConfig" in gen:
+                    gen.pop("thinkingConfig")
+                else:
+                    gen.pop("responseSchema")
+                req = _req()
+                continue
             if e.code == 429:
                 _registrar_falha(f"429 do Gemini ({nome_modelo})", detalhe)
                 if "PerDay" in detalhe:
@@ -572,7 +591,7 @@ def perguntas_lote(conteudos: list[str]) -> list[tuple[int, dict]]:
         return []
     trechos = "\n\n".join(f"[{i + 1}] {remover_referencias(c)[:1500]}" for i, c in enumerate(conteudos))
     prompt = PROMPT_LOTE.format(diretrizes=DIRETRIZES_QUESTAO, trechos=trechos)
-    dados = _json_llm(prompt, 8000, SCHEMA_LOTE)
+    dados = _json_llm(prompt, max(8000, 1200 * len(conteudos)), SCHEMA_LOTE)
     saida = []
     usados = set()
     for pos, q in enumerate(dados.get("questoes", [])):

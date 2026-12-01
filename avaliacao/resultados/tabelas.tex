@@ -1,0 +1,129 @@
+\begin{table}[htbp]
+\centering
+\caption{Qualidade das questões geradas com o trecho, por modelo, segundo o avaliador automático}
+\label{tab:qp1-principal}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Modelo & $n$ & C1 Ancor. & C2 Correção & C3 $\geq$ 2 & C4 Clareza & Aceitável \\
+\midrule
+gpt-oss-20b & 90 & 70,0 [59,9; 78,5] & 76,7 [66,9; 84,2] & 86,7 [78,1; 92,2] & 73,3 [63,4; 81,4] & 58,9 [48,6; 68,5] \\
+Claude Sonnet 5.5 & 90 & 84,4 [75,6; 90,5] & 87,8 [79,4; 93,0] & 83,3 [74,3; 89,6] & 86,7 [78,1; 92,2] & 78,9 [69,4; 86,0] \\
+Claude Haiku 5.5 & 90 & 84,4 [75,6; 90,5] & 86,7 [78,1; 92,2] & 83,3 [74,3; 89,6] & 87,8 [79,4; 93,0] & 80,0 [70,6; 87,0] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Valores em porcentagem, com IC de 95\% de Wilson entre colchetes. Chamadas que não produziram questão válida contam como não atendendo a nenhum critério. Fonte: elaborada pelo autor.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparações pareadas da proporção de questões aceitáveis entre os modelos}
+\label{tab:qp1-comparacoes}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Comparação & Diferença (p.p.) & IC 95\% & $b$ / $c$ & $p$ (Holm) \\
+\midrule
+gpt-oss-20b $-$ Claude Sonnet 5.5 & -20,0 & [-31,1; -10,0] & 5 / 23 & 0,002 \\
+gpt-oss-20b $-$ Claude Haiku 5.5 & -21,1 & [-31,1; -11,1] & 4 / 23 & $<$0,001 \\
+Claude Sonnet 5.5 $-$ Claude Haiku 5.5 & -1,1 & [-8,9; 7,8] & 7 / 8 & 1,000 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize IC por \textit{bootstrap} pareado (10000 reamostragens). $b$: aceitável só no primeiro modelo; $c$: só no segundo. Teste de McNemar exato com correção de Holm. Fonte: elaborada pelo autor.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Efeito do trecho: questões geradas com e sem o trecho pelo mesmo modelo}
+\label{tab:qp2}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Modelo & Medida & Com trecho (\%) & Sem trecho (\%) & Dif. (p.p.) & IC 95\% & $b$ / $c$ & $p$ (Holm) \\
+\midrule
+gpt-oss-20b & Aceitável & 58,9 & 5,6 & 53,3 & [42,2; 64,4] & 50 / 2 & $<$0,001 \\
+Claude Sonnet 5.5 & Aceitável & 78,9 & 16,7 & 62,2 & [52,2; 72,2] & 56 / 0 & $<$0,001 \\
+gpt-oss-20b & C1 Ancoragem & 70,0 & 8,9 & 61,1 & [50,0; 72,2] & 57 / 2 & $<$0,001 \\
+Claude Sonnet 5.5 & C1 Ancoragem & 84,4 & 17,8 & 66,7 & [56,7; 76,7] & 60 / 0 & $<$0,001 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Condição: com trecho, o modelo recebeu o fragmento do material; sem trecho, recebeu apenas o título do material e o tema do fragmento. Na condição sem o trecho, a ancoragem (C1) é avaliada em relação ao fragmento sorteado. Holm aplicado separadamente a cada medida. Fonte: elaborada pelo autor.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Proporção de questões aceitáveis por modelo e por disciplina}
+\label{tab:qp1-material}
+\small
+\begin{tabular}{lccc}
+\toprule
+Modelo & IA ($n$=21) & CP ($n$=36) & SD ($n$=33) \\
+\midrule
+gpt-oss-20b & 61,9 [40,9; 79,2] & 63,9 [47,6; 77,5] & 51,5 [35,2; 67,5] \\
+Claude Sonnet 5.5 & 85,7 [65,4; 95,0] & 83,3 [68,1; 92,1] & 69,7 [52,7; 82,6] \\
+Claude Haiku 5.5 & 85,7 [65,4; 95,0] & 88,9 [74,7; 95,6] & 66,7 [49,6; 80,2] \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Valores em porcentagem, com IC de 95\% de Wilson. Fonte: elaborada pelo autor.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Nível cognitivo das questões (taxonomia revisada de Bloom), por modelo e condição}
+\label{tab:bloom}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Modelo & Condição & $n$ & Lembrar & Compreender & Aplicar ou sup. \\
+\midrule
+gpt-oss-20b & com trecho & 80 & 76,2 & 13,8 & 10,0 \\
+gpt-oss-20b & sem trecho & 88 & 19,3 & 62,5 & 18,2 \\
+Claude Sonnet 5.5 & com trecho & 79 & 48,1 & 44,3 & 7,6 \\
+Claude Sonnet 5.5 & sem trecho & 89 & 2,2 & 53,9 & 43,8 \\
+Claude Haiku 5.5 & com trecho & 79 & 44,3 & 34,2 & 21,5 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Porcentagem das questões válidas. Condição: com trecho, o modelo recebeu o fragmento do material; sem trecho, recebeu apenas o título do material e o tema do fragmento. Fonte: elaborada pelo autor.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Falhas e vieses das questões, por modelo e condição}
+\label{tab:qp1-auto}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Modelo & Condição & Falhas & Posição A/B/C/D ($p$) & Mais longa (\%) & Ancor. lex. & Dupl. \\
+\midrule
+gpt-oss-20b & com trecho & 10/90 & 24/18/16/22 (0,572) & 40,0 & 0,49 & 0 \\
+gpt-oss-20b & sem trecho & 2/90 & 18/22/25/23 (0,757) & 51,1 & 0,19 & n/d \\
+Claude Sonnet 5.5 & com trecho & 11/90 & 18/27/11/23 (0,065) & 57,0 & 0,55 & 0 \\
+Claude Sonnet 5.5 & sem trecho & 1/90 & 27/15/24/23 (0,316) & 73,0 & 0,17 & n/d \\
+Claude Haiku 5.5 & com trecho & 11/90 & 15/26/21/17 (0,310) & 20,3 & 0,47 & 0 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Falhas: chamadas sem questão válida (JSON inválido, recusa ou enunciado descartado). $p$: qui-quadrado de aderência à distribuição uniforme. Mais longa: correta estritamente mais longa (esperado $\approx$ 25\%). Ancor. lex.: fração média dos termos da alternativa correta presentes no trecho. Dupl.: pares de enunciados do mesmo material com similaridade de cosseno acima de 0,9. Fonte: elaborada pelo autor.
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Tokens e latência por questão, por modelo e condição}
+\label{tab:qp1-custo}
+\small
+\begin{tabular}{llccc}
+\toprule
+Modelo & Condição & Tokens de entrada & Tokens de saída & Latência (s) \\
+\midrule
+gpt-oss-20b & com trecho & 1131,0 [1097,0--1160,2] & 1146,5 [935,2--1439,2] & 104,7 [84,0--133,2] \\
+gpt-oss-20b & sem trecho & 457,0 [454,8--461,0] & 998,5 [833,8--1305,5] & 92,0 [71,5--117,5] \\
+Claude Sonnet 5.5 & com trecho & 24699,5 [24624,8--24746,2] & 564,5 [515,2--613,5] & 8,7 [8,0--10,2] \\
+Claude Sonnet 5.5 & sem trecho & 23615,0 [23610,5--23627,0] & 682,0 [636,0--716,5] & 10,9 [10,4--11,7] \\
+Claude Haiku 5.5 & com trecho & 24718,5 [24644,8--24763,2] & 2535,0 [2072,0--2923,0] & 16,7 [14,8--18,6] \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Mediana [intervalo interquartil]. As latências do Claude Code incluem o tempo da própria ferramenta, e a do gpt-oss-20b depende do computador do autor; por isso só são comparáveis entre modelos com a mesma forma de acesso. Fonte: elaborada pelo autor.
+\end{table}

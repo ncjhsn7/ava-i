@@ -67,6 +67,10 @@ export class EstudanteComponent implements OnInit, OnDestroy {
 
   private sessaoId: number | null = null;
   private fila: Questao[] = [];
+  /** Questões por lote e quantas ainda na fila disparam a busca do próximo lote. */
+  private readonly TAMANHO_LOTE = 10;
+  private readonly RESTANTES_PARA_BUSCAR = 5;
+  private buscandoLote = false;
   private timer: ReturnType<typeof setInterval> | null = null;
   private segundos = 0;
   private buffer: TelemetriaItem[] = [];
@@ -230,20 +234,10 @@ export class EstudanteComponent implements OnInit, OnDestroy {
       this.encerrar();
       return;
     }
+    // Fila vazia: mostra o carregando; se um lote já estiver a caminho, só espera por ele.
     this.carregando.set(true);
     this.erro.set('');
-    this.api.loteQuestoes(this.sessaoId, this.idsSelecionados(), 5).subscribe({
-      next: qs => {
-        this.fila = qs;
-        this.carregando.set(false);
-        if (this.fila.length) this.mostrar(this.fila.shift()!);
-        else this.erro.set('Não foi possível gerar questões.');
-      },
-      error: e => {
-        this.carregando.set(false);
-        this.erro.set(e.error?.detail ?? 'Falha ao gerar a questão');
-      }
-    });
+    this.buscarLote();
   }
 
   private mostrar(q: Questao) {
@@ -257,11 +251,43 @@ export class EstudanteComponent implements OnInit, OnDestroy {
     this.metaBatida.set(false);
   }
 
+  /** Ao chegar na 5ª questão do lote (5 restantes), já pede o próximo para não haver espera. */
   private prefetch() {
-    if (this.fila.length > 1 || !this.sessaoId) return;
-    this.api.loteQuestoes(this.sessaoId, this.idsSelecionados(), 5).subscribe({
-      next: qs => this.fila.push(...qs),
-      error: () => {}
+    if (this.fila.length > this.RESTANTES_PARA_BUSCAR) return;
+    this.buscarLote();
+  }
+
+  private buscarLote() {
+    if (this.buscandoLote || !this.sessaoId) return;
+    this.buscandoLote = true;
+    const sessao = this.sessaoId;
+    this.api.loteQuestoes(sessao, this.idsSelecionados(), this.TAMANHO_LOTE).subscribe({
+      next: qs => {
+        this.buscandoLote = false;
+        if (sessao !== this.sessaoId) {
+          // Resposta de uma sessão antiga: descarta e, se a atual estiver esperando, busca para ela.
+          if (this.carregando() && this.sessaoId) this.buscarLote();
+          return;
+        }
+        this.fila.push(...qs);
+        if (this.carregando()) {
+          this.carregando.set(false);
+          if (this.fila.length) this.mostrar(this.fila.shift()!);
+          else this.erro.set('Não foi possível gerar questões.');
+        }
+      },
+      error: e => {
+        this.buscandoLote = false;
+        if (sessao !== this.sessaoId) {
+          if (this.carregando() && this.sessaoId) this.buscarLote();
+          return;
+        }
+        // Erro no prefetch não interrompe o estudante; só aparece se ele estiver esperando.
+        if (this.carregando()) {
+          this.carregando.set(false);
+          this.erro.set(e.error?.detail ?? 'Falha ao gerar a questão');
+        }
+      }
     });
   }
 

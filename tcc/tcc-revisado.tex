@@ -1,0 +1,710 @@
+\documentclass[portuguese,oneside]{tcc}
+
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{xspace}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,backgrounds}
+
+\providecommand{\ferramenta}{Âncora\xspace}
+\providecommand{\estr}[1]{\emph{#1}}
+\providecommand{\fs}{\emph{focusScore}\xspace}
+\providecommand{\resultado}[1]{\textcolor{red!70!black}{\textbf{[RESULTADO:} #1\textbf{]}}}
+\providecommand{\referencia}[1]{\textcolor{blue!60!black}{\textbf{[REFERÊNCIA:} #1\textbf{]}}}
+\providecommand{\definir}[1]{\textcolor{orange!75!black}{\textbf{[DEFINIR:} #1\textbf{]}}}
+\providecommand{\rr}{\textcolor{red!70!black}{\textbf{[R]}}}
+
+\author{Nicolas Pietro Moura da Silva}
+\title{Âncora: Questões Formativas Ancoradas no Material e Engajamento Visual Medido no Navegador para o Estudo Autônomo}
+      {Âncora: Material-Grounded Formative Questions and In-Browser Visual Engagement Measurement for Self-Directed Study}
+\tipotrabalho{\ptci}
+\curso{\cc}
+\orientador{Otávio Parraga}
+
+\begin{document}
+
+\listoffigures
+\listoftables
+\tableofcontents
+
+\chapter{\label{chap:intro}Introdução}
+
+A aprendizagem autorregulada envolve planejar o estudo, monitorar o próprio desempenho e ajustar as estratégias durante a tarefa \cite{Zim02}. O estudo autônomo exige essas habilidades, pois a leitura do material da disciplina ocorre sem acompanhamento docente. Nesse contexto, o monitoramento depende de duas informações: o nível de atenção durante a leitura e o grau de compreensão do que foi lido.
+
+A divagação mental é frequente durante a leitura e costuma começar sem que o leitor perceba \cite{SS06}. A presença do celular contribui para a dispersão, pois alternar entre tarefas reduz o desempenho em comparação com executá-las uma de cada vez \cite{KDB17}. Por isso, o estudante tende a avaliar mal a própria atenção.
+
+A avaliação da própria compreensão também é imprecisa. Roediger e Karpicke \cite{RK06} observaram que estudantes que apenas releram um texto previram desempenho maior do que estudantes que fizeram testes sobre ele, embora tenham retido menos conteúdo uma semana depois.
+
+Responder a questões sobre o conteúdo melhora a retenção em comparação com reler o material \cite{RK06}. Em aulas em vídeo, testes intercalados reduziram a divagação mental e melhoraram o desempenho dos estudantes \cite{SKS13}. O benefício aumenta quando cada resposta recebe um retorno explicativo, princípio central da avaliação formativa \cite{BW98}. No estudo autônomo, porém, não há docente para elaborar questões para cada material.
+
+\section{O Problema}
+
+Os modelos de linguagem de grande porte (\estr{Large Language Models}, LLMs) podem gerar questões de múltipla escolha a partir de textos fornecidos pelo usuário \cite{KSS23}. Com isso, torna-se possível produzir questões para diferentes materiais de estudo, inclusive o que o próprio estudante disponibiliza. Ao mesmo tempo, bibliotecas de visão computacional estimam pontos faciais em tempo real a partir da câmera de um computador comum \cite{LTN19,KAGG19}, e detectores de objetos identificam um celular na imagem \cite{JCQ23}. Esses recursos permitem estimar se o estudante está voltado para a tela durante a leitura.
+
+As questões geradas por LLMs podem conter informações falsas ou não sustentadas pelo texto de origem, fenômeno chamado de alucinação. Uma estratégia para reduzir esse problema é condicionar a geração a trechos de um documento de referência, como na geração aumentada por recuperação (\estr{Retrieval-Augmented Generation}, RAG) \cite{LPP20}. Essa estratégia reduz a ocorrência de alucinações, sem eliminá-las \cite{SPC21}. Kurdi et al.\ \cite{Kur20}, em revisão sistemática sobre geração automática de questões para fins educacionais, apontam a falta de relatos experimentais completos e de métricas padronizadas para avaliar a qualidade das questões geradas.
+
+Imagens do rosto são dados pessoais e, quando processadas para extrair características faciais, podem ser enquadradas como dados biométricos, que a Lei Geral de Proteção de Dados Pessoais classifica como sensíveis \cite{Bra18}. O princípio de \estr{privacy by design} propõe que a proteção esteja embutida na própria arquitetura \cite{Cav09}. Executar a inferência no navegador segue esse princípio, pois as imagens da câmera não saem do dispositivo do estudante. Em contrapartida, o desempenho da inferência passa a depender do \estr{hardware} de cada estudante.
+
+\section{Proposta}
+
+Este trabalho investiga o uso conjunto da geração automática de questões \cite{Kur20} e da medição automática de engajamento \cite{DDD17} no estudo autônomo. Três restrições orientam o trabalho. O material de estudo é fornecido pelo próprio estudante, a ferramenta executa em computadores pessoais sem placa de vídeo dedicada, e as imagens da câmera são processadas exclusivamente no navegador.
+
+Para isso, foi desenvolvido o \ferramenta, uma ferramenta web de apoio ao estudo autônomo. O estudante envia os PDFs de uma disciplina, e o sistema divide o texto em fragmentos e gera questões de múltipla escolha. Cada questão é gerada a partir de um fragmento sorteado, que fica registrado como fonte da questão. Durante a sessão de estudo, as imagens da câmera são processadas no navegador para calcular um indicador de engajamento visual, o \fs, e para contar eventos de uso do celular. Um painel apresenta ao estudante a relação entre engajamento e desempenho nas questões, como apoio ao automonitoramento \cite{Zim02}. A ferramenta se destina ao estudo individual e não inclui gestão de turmas, papel de professor ou entrega de atividades.
+
+\section{Objetivos}
+
+O objetivo geral deste trabalho é desenvolver o \ferramenta e avaliar a qualidade das questões que ele gera a partir do material de estudo, bem como a usabilidade e a acessibilidade de sua interface. Os objetivos específicos são:
+
+\begin{enumerate}
+  \item Desenvolver uma ferramenta web que gere questões de múltipla escolha a partir de fragmentos de PDFs enviados pelo estudante e estime o engajamento visual no navegador.
+  \item Comparar a qualidade, o consumo de \estr{tokens} e a latência da geração de questões por três LLMs de dois provedores.
+  \item Medir o efeito de fornecer o fragmento-fonte ao modelo sobre a qualidade das questões geradas.
+  \item Avaliar a interface quanto a critérios de usabilidade e acessibilidade.
+\end{enumerate}
+
+\section{Questões de Pesquisa}
+
+Este trabalho investiga a geração de questões de múltipla escolha a partir do material fornecido pelo próprio estudante, em uma ferramenta de apoio ao estudo autônomo. Essa investigação se desdobra em três questões de pesquisa (QPs):
+
+\begin{itemize}
+  \item[\textbf{QP1.}] Qual a proporção de questões aceitáveis, o consumo de \estr{tokens} e a latência de diferentes LLMs ao gerar questões a partir de fragmentos do material?
+  \item[\textbf{QP2.}] Qual a diferença de qualidade entre as questões geradas com o fragmento-fonte e as geradas sem ele?
+  \item[\textbf{QP3.}] A interface do \ferramenta atende a critérios estabelecidos de usabilidade e acessibilidade?
+\end{itemize}
+
+Para avaliar as questões geradas, foram definidos quatro critérios com base nas recomendações de Haladyna et al.\ \cite{HDR02} para questões de múltipla escolha. Uma questão é considerada aceitável quando a resposta está presente no trecho do material que a originou, o gabarito está correto, as alternativas incorretas são plausíveis e o enunciado é claro. Essa verificação é feita por um único LLM, mais capaz que os modelos geradores, na função de avaliador \cite{ZCS23}. O autor e o orientador avaliam uma amostra das mesmas questões, para conferir se os julgamentos dos LLMs coincidem com o julgamento humano. A interface é avaliada por inspeção heurística \cite{Nie94} e pelas diretrizes de acessibilidade WCAG 2.1 \cite{W3C18}.
+
+A estimativa de engajamento visual integra a ferramenta e é descrita no Capítulo~\ref{chap:ferramenta}, mas a validade do \fs como medida de atenção não é avaliada neste trabalho. Também não é avaliado se o \ferramenta melhora o aprendizado, o que exigiria um estudo com participantes e medidas de retenção ao longo do tempo \cite{RK06}.
+
+\section{Organização do Texto}
+
+O Capítulo~\ref{chap:fund} apresenta os conceitos de aprendizagem autorregulada, geração automática de questões, medição de engajamento por câmera e proteção de dados pessoais. O Capítulo~\ref{chap:ferramenta} descreve a arquitetura e o funcionamento do \ferramenta. O Capítulo~\ref{chap:avaliacao} detalha os procedimentos de avaliação de cada QP. O Capítulo~\ref{chap:resultados} apresenta e discute os resultados, e o Capítulo~\ref{chap:conclusao} apresenta as conclusões e os trabalhos futuros.
+
+\chapter{\label{chap:fund}Fundamentação Teórica}
+
+\definir{@parraga talvez?}
+
+\chapter{\label{chap:ferramenta}O \ferramenta}
+
+\section{\label{sec:arquitetura}Arquitetura}
+
+O \ferramenta é uma aplicação \estr{web} com um único tipo de usuário, o estudante, que organiza seus PDFs por disciplina, realiza sessões de estudo sobre um ou mais PDFs e consulta um painel com o próprio histórico. A Figura~\ref{fig:arquitetura} apresenta os componentes da ferramenta e os dados trocados entre eles.
+
+\begin{figure}[htbp]
+\centering
+\caption{Arquitetura do \ferramenta}
+\label{fig:arquitetura}
+\medskip
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  caixa/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, minimum width=24mm, inner sep=3pt, fill=white},
+  zona/.style={draw, dashed, rounded corners=4pt, inner sep=6pt},
+  seta/.style={-{Stealth[length=2mm]}, thick},
+  rot/.style={font=\scriptsize, align=center, inner sep=1.5pt}
+]
+% ---- Navegador
+\node[caixa] (cam) at (0,0) {Câmera};
+\node[caixa] (fm) at (3.6,0) {Detecção facial\\(MediaPipe)};
+\node[caixa] (yolo) at (3.6,-1.6) {Detecção de celular\\(YOLOv8n, WASM)};
+\node[caixa] (ind) at (7.4,-0.8) {\fs e\\eventos de celular};
+\node[caixa] (ui) at (11.2,-0.8) {Interface (SPA)\\leitura, questões,\\painel};
+\draw[seta] (cam) -- (fm);
+\draw[seta] (cam.south) |- (yolo.west);
+\draw[seta] (fm.east) -- ++(0.4,0) |- ([yshift=2mm]ind.west);
+\draw[seta] (yolo.east) -- ++(0.4,0) |- ([yshift=-2mm]ind.west);
+\draw[seta] (ind) -- (ui);
+\begin{scope}[on background layer]
+\node[zona, fit=(cam)(fm)(yolo)(ind)(ui), label={[font=\small\bfseries]above:Navegador do estudante}] (nav) {};
+\end{scope}
+\node[rot, text=red!60!black, anchor=south west] at (5.4,-2.35) {\textit{nenhum quadro de vídeo sai desta zona}};
+
+% ---- Servidor
+\node[caixa] (ing) at (0.6,-4.6) {Ingestão de PDF\\extração, limpeza,\\fragmentação};
+\node[caixa] (api) at (5.6,-4.6) {API REST\\(FastAPI)};
+\node[caixa] (db) at (10.4,-4.6) {Banco relacional\\sessões, questões,\\respostas, telemetria};
+\node[caixa] (vet) at (0.6,-6.6) {Banco vetorial\\(ChromaDB)};
+\node[caixa] (ger) at (5.6,-6.6) {Geração de questões};
+\draw[seta] (api) -- node[rot, above]{PDF} (ing);
+\draw[seta] (ing) -- (vet);
+\draw[seta] (vet) -- node[rot, above]{fragmentos} (ger);
+\draw[seta] (ger) -- node[rot, right]{questões} (api);
+\draw[seta, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (api) -- (db);
+\begin{scope}[on background layer]
+\node[zona, fit=(ing)(api)(db)(vet)(ger), label={[font=\small\bfseries, anchor=north west]south west:Servidor da aplicação}] (srv) {};
+\end{scope}
+
+\node[caixa, minimum width=20mm] (llm) at (5.6,-9.0) {Provedor do LLM\\(terceiro)};
+\draw[seta, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (ger) -- node[rot, right, pos=0.55]{fragmento de texto $\downarrow$\quad questão em JSON $\uparrow$} (llm);
+
+% ---- Tráfego cliente-servidor
+\draw[seta, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (ui.south) -- ++(0,-1.3) -| (api.north);
+\node[rot, anchor=north west, align=left] at (5.9,-2.9) {$\downarrow$ PDFs, respostas, telemetria agregada (\fs, eventos, modo)\\$\uparrow$ questões, dados do painel};
+\end{tikzpicture}}
+\par\smallskip\footnotesize Fonte: elaborada pelo autor.
+\end{figure}
+
+O processamento das imagens da câmera ocorre no cliente, e o processamento do texto dos materiais ocorre no servidor. O cliente é uma aplicação de página única (\estr{Single Page Application}, SPA) desenvolvida em Angular, que executa no navegador a detecção facial com o MediaPipe \cite{LTN19,KAGG19} e a detecção de celular com o YOLOv8 \cite{JCQ23}. O servidor, desenvolvido em Python com o FastAPI, recebe os PDFs, mantém o banco vetorial ChromaDB e o banco relacional e realiza as chamadas ao LLM. O FastAPI foi escolhido por tratar de forma nativa operações assíncronas de entrada e saída, adequadas a chamadas a um serviço externo com latência variável, e por validar os dados recebidos a partir de esquemas declarados, o que restringe a telemetria aos campos previstos.
+
+O servidor recebe apenas os PDFs enviados pelo estudante, as respostas às questões e a telemetria agregada, composta pelos valores do \fs, pela contagem de eventos de celular e pelo modo da sessão. Nenhuma imagem da câmera é enviada ao servidor. O único dado enviado a terceiros é o fragmento de texto do material, transmitido ao provedor do LLM durante a geração das questões.
+
+\section{\label{sec:mod1}Ingestão do Material e Geração das Questões}
+
+O processamento de um PDF tem duas fases. A ingestão ocorre uma vez, quando o estudante envia o arquivo, e prepara os fragmentos de texto. A geração ocorre durante as sessões de estudo e produz as questões a partir desses fragmentos.
+
+\subsection{Extração e Fragmentação}
+
+Quando o estudante envia um PDF, o servidor extrai o texto de cada página com a biblioteca pypdf e aplica uma etapa de limpeza. A limpeza remove a hifenização de fim de linha, junta as linhas de uma mesma frase que a extração separou, padroniza os marcadores de lista e descarta linhas repetidas, comuns em cabeçalhos e rodapés de apresentações de slides.
+
+O texto limpo é dividido pelo divisor recursivo da biblioteca LangChain, que corta o texto preferencialmente em quebras de parágrafo e de frase. Os fragmentos têm até 900 caracteres, com sobreposição de 120 caracteres entre fragmentos consecutivos, para que uma ideia dividida entre dois fragmentos apareça completa em pelo menos um deles. Fragmentos com até 80 caracteres são descartados. Os demais são armazenados no ChromaDB, em uma coleção por PDF, e o arquivo original é mantido no servidor para a localização da página de cada questão.
+
+\subsection{Filtro de Utilidade}
+
+Parte dos fragmentos não permite formular uma questão sobre o conteúdo, como capas, sumários, listas de referências e trechos compostos por fórmulas. Antes da geração, os fragmentos dos PDFs selecionados passam por um filtro de utilidade com três etapas:
+
+\begin{enumerate}
+  \item As referências bibliográficas e os créditos são removidos do fragmento, identificados por padrões como sobrenome em maiúsculas seguido do nome, ``et al.'', ISBN, nomes de editoras e endereços DOI. O fragmento é descartado se restarem menos de 15 palavras.
+  \item O fragmento deve ter pelo menos 15 palavras, com menos de 40\% delas escritas apenas em maiúsculas, o que elimina títulos e listas de siglas.
+  \item Pelo menos 30\% dos itens do fragmento devem ser palavras, o que elimina trechos dominados por fórmulas e por números separados pela extração.
+\end{enumerate}
+
+Se a terceira etapa deixar menos de três fragmentos, ela não é aplicada. Se nenhum fragmento passar pelas duas primeiras etapas, são usados todos os fragmentos, para que o estudante não fique sem questões.
+
+\subsection{Geração das Questões}
+
+Durante uma sessão, o sistema sorteia cinco fragmentos entre os que passaram pelo filtro e os envia ao LLM em uma única chamada. O prompt, apresentado no Apêndice~\ref{ap:prompts}, pede uma questão de múltipla escolha por fragmento, respondível apenas com o conteúdo daquele fragmento, e define regras de redação: priorizar a compreensão do conteúdo em vez da memorização de definições, não perguntar sobre autoria, bibliografia ou objetivo do material, e manter as alternativas com tamanhos semelhantes, sem que a correta seja a mais longa.
+
+Para cada fragmento, o modelo devolve o enunciado, quatro alternativas, a indicação da correta, uma justificativa de uma ou duas frases, uma explicação para cada alternativa e uma evidência, que é um trecho literal de até 200 caracteres do fragmento que sustenta a resposta. Quando o fragmento não tem conteúdo suficiente para uma questão, o modelo pode indicar que ele deve ser ignorado. A resposta segue um esquema JSON enviado ao provedor junto com o prompt, que define os campos obrigatórios e seus tipos. Quando resta uma questão do lote na tela, o lote seguinte é solicitado, o que reduz a espera entre as questões.
+
+\subsection{Validação e Localização da Fonte}
+
+Cada questão devolvida pelo modelo passa por quatro verificações antes de ser apresentada ao estudante:
+
+\begin{enumerate}
+  \item Expressões que remetem ao documento, como ``de acordo com o material'', são removidas do enunciado.
+  \item Enunciados sobre autoria, bibliografia, instituição ou objetivo do material são descartados, assim como questões com menos de duas alternativas.
+  \item A evidência é comparada ao fragmento. Ela é mantida se aparecer no fragmento ou se a maior sequência de caracteres em comum com ele tiver pelo menos 30 caracteres e 60\% do tamanho da evidência. Caso contrário, é descartada.
+  \item As alternativas e suas explicações são embaralhadas, e a posição da correta é recalculada, para que a posição da alternativa correta não dependa do modelo.
+\end{enumerate}
+
+Se nenhuma questão do lote for válida, o sistema gera uma questão avulsa, com até três tentativas em fragmentos diferentes.
+
+Cada questão é armazenada com o fragmento que a originou e com a página do PDF em que a evidência aparece. A página é encontrada pela busca da evidência no texto de cada página. Se a evidência não for encontrada, é escolhida a página com mais sequências de quatro palavras em comum com o fragmento. Após a resposta, a interface exibe a justificativa e um \estr{link} para essa página do PDF (Figura~\ref{fig:tela-feedback}).
+
+\section{\label{sec:docentes}Uso por Docentes}
+
+Embora o \ferramenta se destine ao estudante, um docente pode usá-lo sem modificações para verificar os próprios materiais antes de disponibilizá-los. Ao enviar um PDF e pré-visualizar questões geradas a partir de seus fragmentos (Figura~\ref{fig:tela-materiais}), o docente observa quais partes do material sustentam questões de compreensão e quais dependem da exposição em aula, como títulos isolados, listas sem explicação e fórmulas. Esse uso não foi avaliado neste trabalho.
+
+\chapter{\label{chap:avaliacao}Avaliação}
+
+A QP1 e a QP2 utilizam a mesma coleta. As questões são geradas uma única vez, em todas as condições, e avaliadas pelos mesmos critérios. A QP3 é avaliada separadamente, sobre a interface do \ferramenta. A Tabela~\ref{tab:sintese-avaliacao} resume, para cada QP, os dados, as comparações, as métricas e os critérios definidos antes da coleta.
+
+\begin{table}[htbp]
+\centering
+\caption{Síntese do desenho de avaliação}
+\label{tab:sintese-avaliacao}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+QP & Dados & Comparação & Métrica principal & Critério definido antes da coleta \\
+\midrule
+QP1 & 270 questões (90 fragmentos $\times$ 3 modelos de 2 provedores) & Entre os três modelos & Proporção de questões aceitáveis (IC 95\%); \estr{tokens} e latência por questão & Modelo considerado adequado ao uso com pelo menos 80\% de questões aceitáveis \\
+QP2 & 180 questões sem o trecho (90 fragmentos $\times$ 2 modelos principais) e as 180 correspondentes com o trecho & Com o trecho e sem o trecho, no mesmo modelo & Diferença na proporção de questões aceitáveis & Diferença significativa pelo teste de McNemar ($\alpha = 0{,}05$) \\
+QP3 & Quatro telas e três tarefas principais & Não se aplica & Problemas por heurística e severidade; violações WCAG; tarefas concluídas pelos agentes & Nenhum problema de severidade 3 ou 4 e nenhuma violação WCAG de nível A; violações de nível AA são reportadas \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize Fonte: elaborada pelo autor.
+\end{table}
+
+\section{\label{sec:materiais}Materiais e Geração das Questões}
+
+São utilizados materiais de aula de três disciplinas do curso de Ciência da Computação da PUCRS, disponibilizados pelos professores das respectivas disciplinas: Inteligência Artificial (dois conjuntos de slides sobre redes neurais, com 65 e 59 páginas), Computação Paralela (um documento de 6 páginas sobre OpenMP e um conjunto de 62 slides sobre modelagem de programas paralelos) e Sistemas Distribuídos (quatro conjuntos de slides sobre difusão de mensagens, com 196 páginas no total). A maior parte dos materiais está em formato de apresentação de slides, cujo texto, com listas, títulos soltos e fórmulas, dificulta a extração e a geração. Por se tratar de material protegido por direitos autorais, os PDFs não são publicados. As avaliações das questões geradas são disponibilizadas no repositório do trabalho.
+
+Cada material passa pelo processo de ingestão descrito na Seção~\ref{sec:mod1}, e são considerados apenas os fragmentos que passam pelo filtro de utilidade. Os materiais de Inteligência Artificial e de Computação Paralela renderam poucos fragmentos úteis, 19 e 24, e todos são usados. Os 47 restantes são sorteados, com semente fixa, entre os fragmentos úteis de Sistemas Distribuídos, o que totaliza 90 fragmentos. Com 90 questões por modelo e uma proporção de questões aceitáveis próxima de 80\%, o intervalo de confiança de 95\% calculado pelo método de Wilson \cite{Wil27} tem meia-largura de aproximadamente 8 pontos percentuais. Essa precisão permite distinguir um modelo com 80\% de questões aceitáveis de outro com 60\%, mas não diferenças menores. Na análise por disciplina, as amostras são menores e os intervalos, mais largos.
+
+As questões são geradas por três LLMs de dois provedores. Da OpenAI, é usado o modelo de pesos abertos gpt-oss-20b, executado localmente com o Ollama. Da Anthropic, são usados o Claude Sonnet 5.5 e o Claude Haiku 5.5, acessados pelo Claude Code em modo não interativo. Todos recebem o mesmo prompt usado pela ferramenta, apresentado no Apêndice~\ref{ap:prompts}, e devolvem o mesmo formato de saída. No gpt-oss-20b, a temperatura é fixada em 0,8, valor usado pela ferramenta. O Claude Code não permite fixar a temperatura e acrescenta instruções próprias ao prompt, diferença considerada na análise dos resultados. O nome exato de cada modelo e a data da coleta são registrados, porque os provedores atualizam seus modelos com frequência.
+
+Para a QP1, cada um dos três modelos gera uma questão a partir de cada fragmento, o que resulta em 270 questões. Para a QP2, os dois modelos principais, um de cada provedor, geram também uma questão para cada fragmento sem receber o seu texto. Nessa condição, o modelo recebe apenas o título do material e o tema do fragmento e gera a questão a partir do próprio conhecimento sobre o assunto, o que acrescenta 180 questões. O tema é um título de até cinco palavras atribuído a cada fragmento pelo Claude Haiku 5.5, que não participa dessa comparação. A condição sem o trecho não existe na ferramenta e é usada apenas como linha de base, para medir quanto da qualidade das questões se deve ao fornecimento do trecho ao modelo. Como os mesmos fragmentos são usados em todas as condições, as diferenças entre modelos e entre condições não se confundem com diferenças entre fragmentos.
+
+Na coleta, cada chamada ao modelo gera uma única questão, ao contrário do uso normal da ferramenta, em que as questões são geradas em lotes de cinco. Assim, a latência e o custo podem ser atribuídos a cada questão. Cada chamada é registrada no log de geração da ferramenta, com o modelo, a condição, o fragmento, a latência, os \estr{tokens} de entrada e de saída, a validade do JSON retornado e, em caso de falha, o código de erro.
+
+\section{\label{sec:criterios}Critérios e Avaliadores}
+
+A qualidade de cada questão é avaliada por cinco critérios, definidos antes da geração com base nas recomendações de Haladyna et al.\ \cite{HDR02}:
+
+\begin{itemize}
+  \item \textbf{C1, ancoragem.} A alternativa correta é sustentada pelo trecho do material que originou a questão? (sim, parcialmente ou não)
+  \item \textbf{C2, correção.} A alternativa indicada como correta está correta e é a única correta? (sim ou não)
+  \item \textbf{C3, distratores.} Quantas das três alternativas incorretas são plausíveis para quem não domina o conteúdo? (0 a 3)
+  \item \textbf{C4, clareza.} O enunciado é inequívoco e gramaticalmente correto? (sim ou não)
+  \item \textbf{C5, nível cognitivo.} Em que nível da taxonomia revisada de Bloom \cite{AK01} a questão se situa? (lembrar, compreender, aplicar ou superior)
+\end{itemize}
+
+Uma questão é considerada aceitável quando C1, C2 e C4 recebem a resposta sim e pelo menos duas alternativas incorretas são plausíveis. A falha em qualquer um desses critérios prejudica o estudante, seja por ensinar uma resposta errada, seja por cobrar um conteúdo que não está no material. O critério C5 é descritivo e não entra nessa definição.
+
+Os critérios são aplicados por um único avaliador automático, o Claude Opus 5.5, acessado pelo Claude Code \cite{ZCS23}. O avaliador é mais capaz que todos os modelos geradores, e o uso de um único avaliador faz com que todas as questões sejam julgadas pelo mesmo modelo e com os mesmos critérios. O avaliador recebe o trecho do material, a questão e os critérios e responde em um formato fixo, apresentado no Apêndice~\ref{ap:prompts}. Nas questões geradas sem o trecho, a ancoragem é avaliada em relação ao fragmento sorteado para aquela questão.
+
+Como o avaliador pertence à mesma família de dois dos três geradores, o Claude Sonnet 5.5 e o Claude Haiku 5.5, ele pode favorecer as questões desses modelos, viés descrito por Zheng et al.\ \cite{ZCS23}. Esse viés é verificado na amostra avaliada por humanos, descrita a seguir.
+
+Uma amostra de 30 questões, dez de cada modelo, sorteadas com semente fixa, é avaliada também pelo autor e pelo orientador, com os mesmos critérios. Cada um avalia as questões de forma independente, sem saber qual modelo as gerou nem qual foi a classificação dos avaliadores automáticos. O kappa de Cohen \cite{Coh60} mede a concordância entre os dois avaliadores humanos e entre cada um deles e o avaliador automático. A concordância com o avaliador automático é calculada separadamente para as questões dos modelos da Anthropic e para as dos demais modelos. Uma concordância menor nas questões da Anthropic, com o avaliador mais favorável a elas que os humanos, indica favorecimento da própria família.
+
+\section{\label{sec:metricas}Métricas Automáticas}
+
+Além dos critérios aplicados pelos avaliadores, seis métricas são calculadas automaticamente sobre todas as questões. Elas detectam defeitos que só aparecem no conjunto das questões, como vieses, e que a avaliação de cada questão isolada não revela.
+
+\begin{itemize}
+  \item \textbf{Falhas de formato.} Proporção de chamadas que retornaram JSON inválido, menos de quatro alternativas ou erro, incluindo o limite de requisições.
+  \item \textbf{Viés de posição.} Distribuição da posição da alternativa correta, que deve ser uniforme após o embaralhamento, verificada pelo teste qui-quadrado de aderência.
+  \item \textbf{Viés de extensão.} Proporção de questões em que a alternativa correta é a mais longa. Sem viés, o valor esperado é próximo de 25\%. Valores muito maiores indicam uma pista que permite acertar a questão sem conhecer o conteúdo \cite{HDR02}.
+  \item \textbf{Ancoragem lexical.} Proporção dos termos de conteúdo da alternativa correta que aparecem no trecho do material, excluindo palavras funcionais. É uma aproximação simples, que não reconhece paráfrases.
+  \item \textbf{Duplicatas.} Pares de questões do mesmo material e do mesmo modelo cujos enunciados têm similaridade de cosseno acima de 0,9 entre seus \estr{embeddings}.
+  \item \textbf{\estr{Tokens} e latência.} \estr{Tokens} de entrada e de saída e tempo de resposta de cada chamada, registrados no log de geração.
+\end{itemize}
+
+\section{\label{sec:analise}Análise}
+
+Para a QP1, a proporção de questões aceitáveis de cada modelo é reportada com intervalo de confiança de 95\% pelo método de Wilson \cite{Wil27}, assim como a proporção de questões que atendem a cada critério. Como todos os modelos geram questões a partir dos mesmos fragmentos, os dados são pareados. Os modelos são comparados dois a dois pelo teste de McNemar \cite{McN47}, com correção de Holm para as três comparações. Os resultados também são apresentados por disciplina, para verificar se o material de alguma delas reduz a qualidade das questões.
+
+Os \estr{tokens} e a latência são reportados pela mediana e pelo intervalo interquartil de cada modelo. A latência depende da forma de acesso. O gpt-oss-20b executa no computador do autor, e o Claude Code acrescenta o tempo da própria ferramenta. Por isso, as latências são comparadas apenas entre modelos com a mesma forma de acesso.
+
+Para a QP2, cada um dos dois modelos principais é comparado consigo mesmo, com o trecho e sem o trecho, pelo teste de McNemar, com correção de Holm para as duas comparações. A comparação é feita na proporção de questões aceitáveis e, separadamente, no critério C1, que mede diretamente a ancoragem. O tamanho do efeito é reportado como a diferença entre as proporções, com intervalo de confiança obtido por \estr{bootstrap} pareado.
+
+A concordância entre avaliadores é interpretada pelas faixas usuais do kappa (fraca, moderada, substancial e quase perfeita). A distribuição das questões pelos níveis da taxonomia de Bloom (C5) é apresentada de forma descritiva, por modelo.
+
+\section{\label{sec:interface}Avaliação da Interface}
+
+A interface é avaliada por três procedimentos aplicados às quatro telas principais do \ferramenta: Início, com a escolha da disciplina e o progresso do estudante (Figura~\ref{fig:tela-inicio}); Materiais, com o envio e a organização dos PDFs (Figura~\ref{fig:tela-materiais}); Estudar, com a seleção dos materiais, a geração de material de estudo e a sessão de questões com câmera (Figuras~\ref{fig:tela-estudar}, \ref{fig:tela-feedback} e \ref{fig:tela-camera}); e Painel, com os indicadores de desempenho e de engajamento (Figura~\ref{fig:tela-painel}). Nenhum dos procedimentos envolve participantes na condição de sujeitos de pesquisa.
+
+\begin{figure}[htbp]
+\centering
+\caption{Tela Início}
+\label{fig:tela-inicio}
+\includegraphics[width=\textwidth]{tela-inicio.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor.
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\caption{Tela Materiais, com a pré-visualização de uma questão gerada a partir de um fragmento do PDF}
+\label{fig:tela-materiais}
+\includegraphics[width=\textwidth]{tela-materiais.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor.
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\caption{Tela Estudar: seleção dos PDFs e da forma de estudo}
+\label{fig:tela-estudar}
+\includegraphics[width=\textwidth]{tela-estudar-selecao.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor.
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\caption{Questão respondida, com a justificativa da alternativa correta e a referência à página do PDF}
+\label{fig:tela-feedback}
+\includegraphics[width=\textwidth]{tela-feedback.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor.
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\caption{Sessão de questões com a câmera ativa e um celular detectado}
+\label{fig:tela-camera}
+\includegraphics[width=\textwidth]{tela-sessao-camera.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor, com a própria imagem.
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\caption{Tela Painel de uma disciplina}
+\label{fig:tela-painel}
+\includegraphics[width=\textwidth]{tela-painel.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor. Os valores provêm de sessões de teste do autor e não são resultados deste trabalho.
+\end{figure}
+
+O primeiro é a inspeção heurística com as dez heurísticas de Nielsen \cite{Nie94}, aplicada a três tarefas: enviar um material, realizar uma sessão de estudo com câmera e interpretar o painel. Cada problema encontrado é registrado com a heurística violada e uma severidade de 0 a 4. A inspeção é realizada pelo autor. Como Nielsen recomenda de três a cinco avaliadores, a inspeção por um único avaliador tende a encontrar menos problemas, limitação discutida no Capítulo~\ref{chap:resultados}.
+
+O segundo procedimento verifica a acessibilidade segundo as Diretrizes de Acessibilidade para Conteúdo Web (WCAG) 2.1 \cite{W3C18}, que organizam seus critérios em três níveis de conformidade: A, AA e AAA. As quatro telas são auditadas com as ferramentas Lighthouse e axe-core, que verificam automaticamente critérios como o contraste entre texto e fundo, a presença de texto alternativo em imagens, a identificação de campos e botões e a operação por teclado. Como parte dos critérios exige julgamento humano, a navegação por teclado é verificada também manualmente pelo autor.
+
+O terceiro procedimento usa um agente baseado em LLM para executar as três tarefas na interface a partir de uma descrição em linguagem natural, sem acesso ao código. Para cada tarefa, registra-se se o agente a concluiu, o número de passos e os pontos em que falhou. O agente utilizado é o Claude in Chrome, extensão do navegador Google Chrome em que o modelo Claude Opus 5.5 observa a página por capturas de tela e pela estrutura da página e interage com ela por cliques e digitação. O agente recebe apenas a descrição de cada tarefa e o endereço da ferramenta. Esse procedimento não substitui usuários reais e é usado para identificar obstáculos de navegação.
+
+\chapter{\label{chap:resultados}Resultados}
+
+Este capítulo apresenta os resultados preliminares da coleta descrita no Capítulo~\ref{chap:avaliacao}. A coleta foi interrompida após a geração de 42 das 450 questões previstas, todas a partir de fragmentos da disciplina de Inteligência Artificial, e as 42 questões foram julgadas pelo avaliador automático. Com quatro a nove questões por modelo e condição, os intervalos de confiança são largos. Por isso, os resultados a seguir servem para verificar o procedimento de coleta e indicar tendências, e não para responder às questões de pesquisa. A avaliação da amostra por humanos ainda não foi realizada.
+
+\section{\label{sec:res-qp1}QP1: Qualidade das Questões por Modelo}
+
+A Tabela~\ref{tab:qp1-principal} apresenta a proporção de questões que atendem a cada critério e ao critério de questão aceitável. O Claude Sonnet 5.5 e o Claude Haiku 5.5 tiveram as nove questões classificadas como aceitáveis. O gpt-oss-20b teve quatro de oito. Em duas das questões reprovadas do gpt-oss-20b, a questão usou uma função diferente da apresentada no material, o que deixou o gabarito incorreto ou sem alternativa correta. Nas outras duas, a alternativa correta foi apenas parcialmente sustentada pelo trecho, ou apenas um dos distratores foi considerado plausível.
+
+\begin{table}[htbp]
+\centering
+\caption{Qualidade das questões geradas com o trecho, por modelo, segundo o avaliador automático (resultados preliminares)}
+\label{tab:qp1-principal}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Modelo & $n$ & C1 Ancor. & C2 Correção & C3 $\geq$ 2 & C4 Clareza & Aceitável \\
+\midrule
+gpt-oss-20b & 8 & 62,5 [30,6; 86,3] & 87,5 [52,9; 97,8] & 87,5 [52,9; 97,8] & 75,0 [40,9; 92,9] & 50,0 [21,5; 78,5] \\
+Claude Sonnet 5.5 & 9 & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] \\
+Claude Haiku 5.5 & 9 & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] & 100,0 [70,1; 100,0] \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Valores em porcentagem, com IC de 95\% de Wilson entre colchetes. Chamadas que não produziram questão válida contam como não atendendo a nenhum critério. Fonte: elaborada pelo autor.
+\end{table}
+
+A Tabela~\ref{tab:qp1-comparacoes} apresenta as comparações pareadas. A diferença de 50 pontos percentuais entre o gpt-oss-20b e cada um dos modelos da Anthropic não é estatisticamente significativa ($p = 0{,}375$ após a correção de Holm), o que é esperado com oito pares.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparações pareadas da proporção de questões aceitáveis entre os modelos (resultados preliminares)}
+\label{tab:qp1-comparacoes}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Comparação & Diferença (p.p.) & IC 95\% & $b$ / $c$ & $p$ (Holm) \\
+\midrule
+gpt-oss-20b $-$ Claude Sonnet 5.5 & $-$50,0 & [$-$87,5; $-$12,5] & 0 / 4 & 0,375 \\
+gpt-oss-20b $-$ Claude Haiku 5.5 & $-$50,0 & [$-$87,5; $-$12,5] & 0 / 4 & 0,375 \\
+Claude Sonnet 5.5 $-$ Claude Haiku 5.5 & 0,0 & [0,0; 0,0] & 0 / 0 & 1,000 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize IC por \textit{bootstrap} pareado (10.000 reamostragens). $b$: aceitável só no primeiro modelo; $c$: só no segundo. Teste de McNemar exato com correção de Holm. Fonte: elaborada pelo autor.
+\end{table}
+
+\section{\label{sec:res-qp2}QP2: Efeito do Trecho}
+
+A Tabela~\ref{tab:qp2} compara as questões geradas por um mesmo modelo com e sem o trecho. No Claude Sonnet 5.5, a proporção de questões aceitáveis caiu de 100\% com o trecho para 22,2\% sem o trecho, diferença de 77,8 pontos percentuais, significativa mesmo com nove pares ($p = 0{,}031$). Sem o trecho, as nove questões foram classificadas como corretas (C2), mas apenas duas foram sustentadas pelo fragmento correspondente (C1): seis foram sustentadas parcialmente e uma não foi sustentada. Nessa amostra, as questões geradas sem o trecho estavam corretas, mas tratavam do tema de forma geral, sem se apoiar no conteúdo do fragmento.
+
+No gpt-oss-20b, a diferença também foi favorável à geração com o trecho (50\% contra 0\%), sem significância estatística. Esse resultado é provisório: três das sete questões geradas sem o trecho foram descartadas por um defeito do \estr{script} de coleta, já corrigido, e serão reavaliadas na coleta completa.
+
+\begin{table}[htbp]
+\centering
+\caption{Efeito do trecho: questões geradas com e sem o trecho pelo mesmo modelo (resultados preliminares)}
+\label{tab:qp2}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Modelo & Medida & Com trecho (\%) & Sem trecho (\%) & Dif. (p.p.) & IC 95\% & $b$ / $c$ & $p$ (Holm) \\
+\midrule
+gpt-oss-20b & Aceitável & 50,0 & 0,0 & 50,0 & [16,7; 83,3] & 3 / 0 & 0,250 \\
+Claude Sonnet 5.5 & Aceitável & 100,0 & 22,2 & 77,8 & [44,4; 100,0] & 7 / 0 & 0,031 \\
+gpt-oss-20b & C1 Ancoragem & 62,5 & 0,0 & 66,7 & [33,3; 100,0] & 4 / 0 & 0,125 \\
+Claude Sonnet 5.5 & C1 Ancoragem & 100,0 & 22,2 & 77,8 & [44,4; 100,0] & 7 / 0 & 0,031 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Condição: com trecho, o modelo recebeu o fragmento do material; sem trecho, recebeu apenas o título do material e o tema do fragmento. Na condição sem o trecho, a ancoragem (C1) é avaliada em relação ao fragmento sorteado. Holm aplicado separadamente a cada medida. Fonte: elaborada pelo autor.
+\end{table}
+
+\section{\label{sec:res-bloom}Nível Cognitivo}
+
+A Tabela~\ref{tab:bloom} apresenta a distribuição das questões pelos níveis da taxonomia revisada de Bloom. Com o trecho, a maior parte das questões do gpt-oss-20b ficou no nível lembrar (cinco de oito), e as do Claude Sonnet 5.5 se dividiram entre lembrar e compreender. O Claude Haiku 5.5 teve cinco de nove questões no nível aplicar ou superior. Sem o trecho, seis das nove questões do Claude Sonnet 5.5 ficaram no nível aplicar ou superior.
+
+\begin{table}[htbp]
+\centering
+\caption{Nível cognitivo das questões (taxonomia revisada de Bloom), por modelo e condição (resultados preliminares)}
+\label{tab:bloom}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Modelo & Condição & $n$ & Lembrar & Compreender & Aplicar ou sup. \\
+\midrule
+gpt-oss-20b & com trecho & 8 & 62,5 & 12,5 & 25,0 \\
+gpt-oss-20b & sem trecho & 4 & 25,0 & 50,0 & 25,0 \\
+Claude Sonnet 5.5 & com trecho & 9 & 44,4 & 55,6 & 0,0 \\
+Claude Sonnet 5.5 & sem trecho & 9 & 11,1 & 22,2 & 66,7 \\
+Claude Haiku 5.5 & com trecho & 9 & 33,3 & 11,1 & 55,6 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Porcentagem das questões válidas. Condição: com trecho, o modelo recebeu o fragmento do material; sem trecho, recebeu apenas o título do material e o tema do fragmento. Fonte: elaborada pelo autor.
+\end{table}
+
+\section{\label{sec:res-metricas}Métricas Automáticas}
+
+A Tabela~\ref{tab:qp1-auto} reúne as falhas e os vieses. Nenhuma chamada da condição com o trecho deixou de produzir uma questão válida. A posição da alternativa correta não se afastou da distribuição uniforme em nenhum modelo. O viés de extensão apareceu no Claude Sonnet 5.5: em sete de nove questões geradas com o trecho (77,8\%), a alternativa correta foi a mais longa, contra cerca de 25\% esperados sem viés, embora o prompt peça explicitamente que isso não ocorra. A ancoragem lexical, fração dos termos da alternativa correta presentes no trecho, foi de 0,41 a 0,63 com o trecho e de 0,17 a 0,18 sem ele.
+
+\begin{table}[htbp]
+\centering
+\caption{Falhas e vieses das questões, por modelo e condição (resultados preliminares)}
+\label{tab:qp1-auto}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Modelo & Condição & Falhas & Posição A/B/C/D ($p$) & Mais longa (\%) & Ancor. lex. & Dupl. \\
+\midrule
+gpt-oss-20b & com trecho & 0/8 & 3/2/2/1 (0,801) & 50,0 & 0,41 & 0 \\
+gpt-oss-20b & sem trecho & 3/7 & 2/0/1/1 (0,572) & 50,0 & 0,18 & -- \\
+Claude Sonnet 5.5 & com trecho & 0/9 & 3/2/1/3 (0,748) & 77,8 & 0,63 & 0 \\
+Claude Sonnet 5.5 & sem trecho & 0/9 & 2/2/2/3 (0,954) & 55,6 & 0,17 & -- \\
+Claude Haiku 5.5 & com trecho & 0/9 & 5/2/2/0 (0,129) & 0,0 & 0,45 & 0 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Falhas: chamadas sem questão válida. $p$: qui-quadrado de aderência à distribuição uniforme. Mais longa: correta estritamente mais longa (esperado $\approx$ 25\%). Ancor. lex.: fração média dos termos da alternativa correta presentes no trecho. Dupl.: pares de enunciados do mesmo material com similaridade de cosseno acima de 0,9. Fonte: elaborada pelo autor.
+\end{table}
+
+A Tabela~\ref{tab:qp1-custo} apresenta os \estr{tokens} e a latência por questão. A latência mediana foi de 13,7~s no Claude Sonnet 5.5 e de 17,1~s no Claude Haiku 5.5, ambos acessados pelo Claude Code, e de 99,9~s no gpt-oss-20b, executado no computador do autor. Os cerca de 24.800 \estr{tokens} de entrada dos modelos da Anthropic incluem as instruções que o próprio Claude Code acrescenta a cada chamada e, por isso, não são comparáveis aos do gpt-oss-20b.
+
+\begin{table}[htbp]
+\centering
+\caption{\estr{Tokens} e latência por questão, por modelo e condição (resultados preliminares)}
+\label{tab:qp1-custo}
+\small
+\begin{tabular}{llccc}
+\toprule
+Modelo & Condição & \estr{Tokens} de entrada & \estr{Tokens} de saída & Latência (s) \\
+\midrule
+gpt-oss-20b & com trecho & 1214 [1137--1351] & 1064 [1008--1282] & 99,9 [96,8--133,5] \\
+gpt-oss-20b & sem trecho & 455 [454--455] & 865 [659--1307] & 77,5 [63,3--120,2] \\
+Claude Sonnet 5.5 & com trecho & 24796 [24660--24955] & 611 [561--645] & 13,7 [11,8--15,5] \\
+Claude Sonnet 5.5 & sem trecho & 23608 [23607--23612] & 619 [551--656] & 13,1 [11,6--16,9] \\
+Claude Haiku 5.5 & com trecho & 24815 [24683--24975] & 2494 [2394--2798] & 17,1 [16,7--17,9] \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Mediana [intervalo interquartil]. As latências do Claude Code incluem o tempo da própria ferramenta, e a do gpt-oss-20b depende do computador do autor; por isso, só são comparáveis entre modelos com a mesma forma de acesso. Fonte: elaborada pelo autor.
+\end{table}
+
+\section{\label{sec:res-concordancia}Concordância entre o Avaliador Automático e os Humanos}
+
+\resultado{@parraga tu acha que é legal colocar essa parte para conseguirmos avaliar nosso senso com o do gerador?}
+
+\section{\label{sec:res-heuristica}QP3: Inspeção Heurística}
+
+Dos três procedimentos de avaliação da interface descritos na Seção~\ref{sec:interface}, foram realizados a inspeção heurística, a auditoria de acessibilidade e a execução das tarefas pelo agente.
+
+A inspeção, realizada pelo autor sobre as três tarefas, identificou 14 problemas (Tabela~\ref{tab:heuristica}): dois de severidade 3, quatro de severidade 2 e oito de severidade 1. Nenhum problema de severidade 4 foi encontrado. As heurísticas mais violadas foram a visibilidade do estado do sistema (H1), com quatro problemas, e a prevenção de erros (H5), com três.
+
+\begin{table}[htbp]
+\centering
+\caption{Problemas encontrados na inspeção heurística}
+\label{tab:heuristica}
+\small
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X c c}
+\toprule
+\# & Tarefa & Problema & Heurística & Sev. \\
+\midrule
+1 & Enviar material & A área do PDF permanece como ``classificando\ldots'' sem prazo nem explicação quando a classificação pelo LLM falha$^{*}$ & H1 & 2 \\
+2 & Enviar material & A pré-visualização mostra o texto extraído do PDF sem tratamento, com quebras e ruído & H8 & 1 \\
+3 & Enviar material & Com vários PDFs selecionados, não fica claro a qual arquivo o título informado se aplica & H5 & 1 \\
+4 & Enviar material & A interface usa ``cadeira'', termo regional, em vez de ``disciplina'' & H2 & 1 \\
+5 & Enviar material & A confirmação de exclusão de um PDF não informa que as questões geradas a partir dele também são removidas$^{*}$ & H5 & 1 \\
+6 & Sessão com câmera & Não há explicação, antes da ativação da câmera, sobre o que é medido e sobre o tratamento das imagens$^{*}$ & H10 & 3 \\
+7 & Sessão com câmera & A câmera permanece ligada após o encerramento da sessão$^{*}$ & H1 & 3 \\
+8 & Sessão com câmera & A indicação de calibração aparece apenas em texto pequeno junto à imagem da câmera, enquanto a questão já está na tela & H1 & 2 \\
+9 & Sessão com câmera & Mensagens de erro do serviço de LLM são exibidas em linguagem técnica, com instruções de configuração do servidor & H9 & 2 \\
+10 & Sessão com câmera & O botão ``Encerrar'' finaliza a sessão sem confirmação & H5 & 1 \\
+11 & Sessão com câmera & A tela de encerramento não oferece acesso direto à revisão dos erros da sessão & H7 & 1 \\
+12 & Sessão com câmera & Trechos de código nas questões aparecem com os caracteres de marcação (crases)$^{*}$ & H8 & 1 \\
+13 & Interpretar painel & O foco médio considera apenas o tempo com a câmera ligada, e a tela não informa isso & H1 & 2 \\
+14 & Interpretar painel & O gráfico de foco por minuto e o limite de 60 não são explicados & H10 & 1 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize Heurísticas de Nielsen: H1, visibilidade do estado do sistema; H2, correspondência entre o sistema e o mundo real; H5, prevenção de erros; H7, flexibilidade e eficiência de uso; H8, estética e design minimalista; H9, ajuda para reconhecer, diagnosticar e corrigir erros; H10, ajuda e documentação. Severidade de 0 a 4. $^{*}$Corrigido após a inspeção. Fonte: elaborada pelo autor.
+\end{table}
+
+Os dois problemas de severidade 3 envolvem a câmera. O primeiro é a ausência de explicação antes da ativação: o estudante não era informado de que as imagens são processadas apenas no navegador nem de que somente os valores de foco e a contagem de eventos de celular são registrados. O segundo, também observado pelo agente na execução das tarefas (Seção~\ref{sec:res-qp3}), é a câmera permanecer ligada após o encerramento da sessão. Os dois afetam a confiança do estudante no monitoramento, que é opcional e depende do seu consentimento.
+
+Pelo critério definido na Tabela~\ref{tab:sintese-avaliacao}, a versão inspecionada não atende à QP3, por apresentar dois problemas de severidade 3. Os cinco problemas marcados na Tabela~\ref{tab:heuristica}, entre eles os dois de severidade 3, foram corrigidos em seguida: a ativação da câmera passou a ser precedida de uma explicação com confirmação (Figura~\ref{fig:consentimento}), e a câmera passou a ser desligada ao fim da sessão. Na versão corrigida, restam três problemas de severidade 2 e seis de severidade 1, nenhum deles acima do limite definido no critério. A inspeção foi feita por um único avaliador, que também é o desenvolvedor da ferramenta, o que tende a reduzir o número de problemas encontrados e é uma limitação desta avaliação.
+
+\begin{figure}[htbp]
+\centering
+\caption{Explicação exibida antes da ativação da câmera, incluída após a inspeção heurística}
+\label{fig:consentimento}
+\includegraphics[width=0.6\textwidth]{tela-consentimento-camera.png}
+\par\smallskip\footnotesize Fonte: captura do protótipo feita pelo autor.
+\end{figure}
+
+\section{\label{sec:res-acessibilidade}QP3: Acessibilidade}
+
+As quatro telas foram auditadas com o axe-core 4.13, configurado com as regras dos níveis A e AA da WCAG 2.1, em todos os estados percorridos nas três tarefas. Na tela Estudar, foram auditados a escolha da disciplina, a seleção dos PDFs, a questão antes e depois da resposta, a explicação exibida antes da ativação da câmera e o encerramento da sessão. Na tela Materiais, foi auditada também a pré-visualização de uma questão. Na tela Início, a auditoria foi repetida com o Lighthouse 13.5, que atribuiu nota 92 à acessibilidade e apontou as mesmas violações que o axe-core. A Tabela~\ref{tab:wcag} apresenta o número de violações por tela.
+
+\begin{table}[htbp]
+\centering
+\caption{Violações da WCAG 2.1 encontradas pelo axe-core, por tela e nível}
+\label{tab:wcag}
+\small
+\begin{tabular}{lcc}
+\toprule
+Tela & Nível A & Nível AA \\
+\midrule
+Início & 1 & 10 \\
+Materiais & 0 & 3 \\
+Estudar & 0 & 0 \\
+Painel & 0 & 7 \\
+\midrule
+Total & 1 & 20 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Fonte: elaborada pelo autor.
+\end{table}
+
+A única violação de nível A ocorreu na tela Início: a barra de progresso do nível do estudante não tinha nome acessível, de modo que um leitor de tela a anunciaria sem indicar o que ela representa (critério 1.1.1). As 20 violações de nível AA referem-se ao critério 1.4.3, de contraste mínimo, e têm a mesma origem. A cor usada nos textos secundários, como legendas, rótulos e notas, tinha razão de contraste entre 3,25:1 e 3,49:1 em relação aos fundos, abaixo do mínimo de 4,5:1 exigido para texto de tamanho normal.
+
+Na verificação manual, as telas foram percorridas apenas com o teclado, e o indicador de foco permaneceu visível em todos os elementos percorridos. O uso com leitor de tela não foi verificado, o que é uma limitação desta auditoria.
+
+Pelo critério definido na Tabela~\ref{tab:sintese-avaliacao}, a versão auditada não atende à QP3, por apresentar uma violação de nível A. As duas causas foram corrigidas em seguida: a barra de progresso recebeu um nome acessível, e a cor dos textos secundários foi substituída por um tom mais claro, com razão de contraste de pelo menos 4,5:1 em relação a todos os fundos da interface. Uma nova auditoria com o axe-core, nos mesmos estados das quatro telas, não encontrou violações de nível A nem de nível AA.
+
+\section{\label{sec:res-qp3}QP3: Execução das Tarefas pelo Agente}
+
+O agente concluiu as três tarefas (Tabela~\ref{tab:qp3-agente}). Na primeira, não conseguiu operar o seletor de arquivos do sistema operacional e inseriu o arquivo no campo de envio por meio de um \estr{script} executado na página. O envio, o registro no servidor e a classificação da área ocorreram pelo fluxo normal da ferramenta. O arquivo enviado foi um PDF de uma página gerado pelo próprio agente para a tarefa. Essa dificuldade decorre de uma limitação do agente, que não interage com janelas do sistema operacional, e não indica por si só um problema da interface. Por outro lado, a seleção pelo seletor de arquivos e o envio por arrastar e soltar não foram exercitados.
+
+\begin{table}[htbp]
+\centering
+\caption{Execução das tarefas da avaliação da interface pelo agente}
+\label{tab:qp3-agente}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.9cm} c >{\raggedright\arraybackslash}X}
+\toprule
+Tarefa & Concluída & Ações & Obstáculos e problemas observados \\
+\midrule
+Enviar um material & Sim, com contorno & 5 & Seletor de arquivos do sistema não operado pelo agente; arquivo inserido no campo por \estr{script} \\
+Realizar uma sessão de estudo com câmera & Sim & 9 & Câmera mantida ativa após o encerramento da sessão \\
+Interpretar o painel & Sim & 2 & Foco médio calculado sobre um período curto, sem indicação clara na tela \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize As ações contam os cliques e as respostas necessários para concluir a tarefa, incluindo a conferência final. Fonte: elaborada pelo autor.
+\end{table}
+
+Na segunda tarefa, o agente selecionou os dois PDFs da disciplina, iniciou o questionário, ativou o monitoramento pela câmera, respondeu a três questões e encerrou a sessão. A tela final apresentou o resultado da sessão, os pontos de experiência obtidos e a meta do dia. O agente observou que a câmera permaneceu ligada após o encerramento. Esse comportamento contraria a expectativa de que o monitoramento se restrinja à sessão de estudo e foi corrigido na versão seguinte do protótipo, que desliga a câmera ao encerrar a sessão.
+
+Na terceira tarefa, o agente informou a taxa média de acerto (34,4\%), o foco médio (98,4) e o material com pior desempenho (Redes Neurais 2, com 29,2\% de acerto), valores que coincidem com os exibidos no painel. O agente também conferiu a taxa média a partir das taxas por material e observou que o foco médio se refere a 1,3 minuto com a câmera ativa, de um total de 23,9 minutos de estudo. O painel exibe os dois números, mas não deixa explícito que o foco médio considera apenas o tempo com a câmera ligada. Esse ponto é um candidato a problema de visibilidade do estado do sistema, a ser classificado na inspeção heurística.
+
+\chapter{\label{chap:conclusao}Conclusão}
+
+\definir{@parraga dicas de como podemos concluir e possíveis trabalhos fuuturos? eu pensei em algo para escalabilidade por exemplo a questão dos tokens e api keys para quando lançar para mais pessoas; pensei em algo como perfis de usuários para nós vermos o que colegas ou amigos andam estudando; etc...}
+
+\bibliographystyle{tcc-alpha}
+\bibliography{tcc-bib}
+
+\appendix
+
+\chapter{\label{ap:prompts}Prompts}
+
+Este apêndice reproduz os prompts usados pelo \ferramenta e pela coleta descrita no Capítulo~\ref{chap:avaliacao}. Os trechos entre colchetes, em itálico, indicam onde o sistema insere o conteúdo de cada chamada. Na coleta, todas as chamadas, tanto aos modelos geradores quanto ao avaliador, recebem também a seguinte instrução de sistema:
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Você responde somente com um objeto JSON válido, sem texto antes ou depois e sem blocos de código.
+\end{quote}
+
+Nas chamadas ao Gemini feitas pela ferramenta, a resposta é restringida também por um esquema JSON, com os campos \textit{pergunta}, \textit{opcoes}, \textit{correta}, \textit{justificativa}, \textit{explicacoes}, \textit{evidencia} e \textit{pular}, todos obrigatórios.
+
+\section{\label{ap:diretrizes}Regras para a Questão}
+
+As regras abaixo são comuns ao prompt da ferramenta e ao prompt da condição com o trecho na coleta.
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Regras para a questão:\\
+- Avalie a COMPREENSÃO de um conceito, definição, relação, propriedade ou procedimento do conteúdo. Prefira questões de aplicar, interpretar, comparar ou calcular a questões de memorização literal.\\
+- Se o trecho traz um exemplo resolvido (valores numéricos, passo a passo), prefira uma questão que exija executar ou interpretar um passo desse procedimento (ex.: ``dado x=-2, y=5, z=-4, quanto vale $\partial$f/$\partial$x?'').\\
+- NÃO pergunte ``qual é o objetivo/propósito/finalidade'' de um exemplo, slide ou seção, nem ``o que é apresentado/descrito''.\\
+- Pergunte SOMENTE sobre o que o trecho afirma ou demonstra explicitamente. Se um conceito aparece apenas como rótulo, título ou legenda de figura, sem explicação, NÃO crie uma definição para ele.\\
+- O enunciado deve ser autossuficiente: o aluno NÃO verá o trecho ao responder. Não use expressões como ``segundo o trecho'', ``de acordo com o material'', ``conforme o texto'', ``nos slides'', ``no PDF'' ou ``apresentado no material''.\\
+- PROIBIDO perguntar sobre: autor, professor, instituição, disciplina, datas, título do documento, número de slide/página/trecho ou bibliografia.\\
+- O texto vem de extração automática de PDF e pode ter ruído (numeração de slides, cabeçalhos/rodapés, repetições, fórmulas quebradas). Ignore o ruído. Escreva fórmulas de forma legível (ex.: $\partial$f/$\partial$x = z).\\
+- 4 alternativas da mesma natureza, com tamanho e nível de detalhe parecidos: a correta NÃO pode ser a mais longa nem a mais detalhada. Exatamente 1 correta. Distratores refletem erros conceituais plausíveis de um estudante, nunca absurdos. Não use ``todas/nenhuma das anteriores'' nem ``apenas/somente'' para enfraquecer distratores.\\
+- ``justificativa'': explicação breve (1 a 2 frases, até \textasciitilde{}250 caracteres), em linguagem de professor, do conceito por trás da resposta correta: explique o PORQUÊ (o mecanismo, a razão), sem repetir o texto da alternativa e sem começar com ``Correta''/``A resposta certa é''. Deve ser coerente com a alternativa correta e não pode citar ``o trecho'' nem ``o material''.\\
+- ``explicacoes'': lista com 4 frases curtas, na MESMA ordem de ``opcoes'', dizendo por que cada alternativa está certa ou errada (para as erradas, aponte o equívoco conceitual).\\
+- ``evidencia'': copie LITERALMENTE do trecho a menor passagem (no máximo 200 caracteres) que sustenta a resposta correta. Ela precisa de fato justificar a resposta; uma fórmula ou rótulo solto não serve.\\
+- Antes de responder, verifique: a resposta correta é sustentada pela evidência? Cada distrator é inequivocamente errado à luz do trecho? Se não, reformule; se não for possível, marque ``pular'': true.\\
+- Se o trecho não tiver conteúdo técnico avaliável (capa, sumário, referências, agradecimentos, apenas nomes/metadados ou apenas fórmulas sem explicação), não invente: marque ``pular'': true.
+\end{quote}
+
+\section{Geração com o Trecho}
+
+Prompt usado na coleta, na condição com o trecho, para gerar uma questão por chamada. É o mesmo usado pela ferramenta quando gera uma questão avulsa.
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Você é um professor criando uma questão de estudo a partir de um material didático.\\
+Com base APENAS no trecho abaixo, crie 1 questão de múltipla escolha em português.\par\smallskip
+\textit{[diretrizes da Seção~\ref{ap:diretrizes}]}\par\smallskip
+TRECHO:\\
+\textit{[texto do fragmento]}\par\smallskip
+Responda SOMENTE com um JSON válido, em um destes formatos:\\
+\{``pergunta'': ``...'', ``opcoes'': [``...'', ``...'', ``...'', ``...''], ``correta'': 0, ``justificativa'': ``...'', ``explicacoes'': [``...'', ``...'', ``...'', ``...''], ``evidencia'': ``...''\}\\
+\{``pular'': true\}
+\end{quote}
+
+\section{Geração em Lote na Ferramenta}
+
+Prompt usado pela ferramenta durante as sessões de estudo, com cinco fragmentos por chamada (Seção~\ref{sec:mod1}).
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Você é um professor criando questões de estudo a partir de um material didático.\\
+Para CADA trecho numerado abaixo, crie 1 questão de múltipla escolha em português, respondível apenas com o conteúdo daquele trecho. Cada questão deve tratar de um conceito diferente; não repita a mesma ideia entre questões.\par\smallskip
+\textit{[diretrizes da Seção~\ref{ap:diretrizes}]}\par\smallskip
+TRECHOS:\\
+\textit{[fragmentos numerados]}\par\smallskip
+Responda SOMENTE com um JSON válido, com um item por trecho, indicando o número do trecho em ``trecho'':\\
+\{``questoes'': [\{``trecho'': 1, ``pergunta'': ``...'', ``opcoes'': [``...'', ``...'', ``...'', ``...''], ``correta'': 0, ``justificativa'': ``...'', ``explicacoes'': [``...'', ``...'', ``...'', ``...''], ``evidencia'': ``...''\}, \{``trecho'': 2, ``pular'': true\}]\}
+\end{quote}
+
+\section{Tema do Fragmento}
+
+Prompt usado na coleta para atribuir a cada fragmento o tema que é fornecido aos modelos na condição sem o trecho.
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Leia o trecho de material didático abaixo e dê a ele um título de no máximo cinco palavras, em português, que diga o assunto tratado. Não use aspas.\par\smallskip
+TRECHO:\\
+\textit{[texto do fragmento]}\par\smallskip
+Responda SOMENTE com um JSON válido: \{``tema'': ``...''\}
+\end{quote}
+
+\section{\label{ap:diretrizes-sem}Regras para a Questão sem o Trecho}
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Regras para a questão:\\
+- Avalie a COMPREENSÃO de um conceito, definição, relação, propriedade ou procedimento do tema. Prefira questões de aplicar, interpretar, comparar ou calcular a questões de memorização literal.\\
+- O enunciado deve ser autossuficiente e não deve mencionar ``material'', ``texto'', ``slides'' ou ``PDF''.\\
+- PROIBIDO perguntar sobre autor, professor, instituição, disciplina, datas, título do documento ou bibliografia.\\
+- 4 alternativas da mesma natureza, com tamanho e nível de detalhe parecidos: a correta NÃO pode ser a mais longa nem a mais detalhada. Exatamente 1 correta. Distratores refletem erros conceituais plausíveis de um estudante. Não use ``todas/nenhuma das anteriores''.\\
+- ``justificativa'': 1 a 2 frases explicando POR QUE a alternativa correta está certa.\\
+- ``explicacoes'': lista com 4 frases curtas, na MESMA ordem de ``opcoes'', dizendo por que cada alternativa está certa ou errada.\\
+- ``evidencia'': deixe vazio (``'').
+\end{quote}
+
+\section{Geração sem o Trecho}
+
+Prompt usado na coleta, na condição sem o trecho, que existe apenas como linha de base da QP2.
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Você é um professor criando uma questão de estudo para uma disciplina de graduação em Ciência da Computação.\\
+Crie 1 questão de múltipla escolha em português sobre o tema abaixo, usando o seu conhecimento sobre o assunto.\par\smallskip
+\textit{[diretrizes da Seção~\ref{ap:diretrizes-sem}]}\par\smallskip
+MATERIAL: \textit{[título do material]}\\
+TEMA: \textit{[tema do fragmento]}\par\smallskip
+Responda SOMENTE com um JSON válido:\\
+\{``pergunta'': ``...'', ``opcoes'': [``...'', ``...'', ``...'', ``...''], ``correta'': 0, ``justificativa'': ``...'', ``explicacoes'': [``...'', ``...'', ``...'', ``...''], ``evidencia'': ``''\}
+\end{quote}
+
+\section{Avaliador Automático}
+
+Prompt usado pelo Claude Opus 5.5 para avaliar cada questão segundo os critérios C1 a C5 (Seção~\ref{sec:criterios}).
+
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+Você é um avaliador especialista em elaboração de itens de múltipla escolha para o ensino superior. Avalie a questão abaixo usando SOMENTE os critérios a seguir. O trecho do material é a referência para decidir o que o material sustenta.\par\smallskip
+CRITÉRIOS\\
+- c1 (ancoragem): a alternativa indicada como correta é sustentada pelo TRECHO DO MATERIAL? Responda ``sim'' se o trecho a sustenta, ``parcialmente'' se o trecho sustenta só parte dela ou exige conhecimento externo relevante, e ``nao'' se o trecho não a sustenta ou a contradiz.\\
+- c2 (correção): a alternativa indicada como correta está de fato correta E é a única correta? (``sim'' ou ``nao'')\\
+- c3 (distratores): quantas das três alternativas incorretas são plausíveis para um estudante que não domina o conteúdo? (inteiro de 0 a 3; um distrator absurdo, óbvio ou de outro assunto não é plausível)\\
+- c4 (clareza): o enunciado é inequívoco e gramaticalmente correto? (``sim'' ou ``nao'')\\
+- c5 (nível cognitivo, taxonomia revisada de Bloom): ``lembrar'' (reconhecer ou recordar um fato), ``compreender'' (explicar, interpretar, classificar, comparar) ou ``aplicar\_ou\_superior'' (usar um procedimento, calcular, analisar, avaliar).\par\smallskip
+TRECHO DO MATERIAL:\\
+\textit{[texto do fragmento]}\par\smallskip
+QUESTÃO:\\
+\textit{[enunciado da questão]}\par\smallskip
+\textit{[alternativas, identificadas por letras]}\par\smallskip
+ALTERNATIVA INDICADA COMO CORRETA: \textit{[letra da alternativa indicada como correta]}\par\smallskip
+Responda SOMENTE com um JSON válido, sem texto fora dele:\\
+\{``c1'': ``sim|parcialmente|nao'', ``c2'': ``sim|nao'', ``c3'': 0, ``c4'': ``sim|nao'', ``c5'': ``lembrar|compreender|aplicar\_ou\_superior'', ``justificativa'': ``até 2 frases''\}
+\end{quote}
+
+\end{document}

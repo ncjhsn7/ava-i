@@ -288,7 +288,7 @@ def lote_questoes(sessao_id: int, dados: schemas.ProximaIn, db: Session = Depend
             candidatos.append((mid, chunk))
     if not candidatos:
         raise HTTPException(422, "Sem conteúdo para gerar questões")
-    n = max(1, min(dados.n, 8, len(candidatos)))
+    n = max(1, min(dados.n, 10, len(candidatos)))
     escolhidos = random.sample(candidatos, n)
     try:
         questoes = llm.perguntas_lote([c for _, c in escolhidos])

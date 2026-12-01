@@ -17,8 +17,9 @@ TOTAL_FRAGMENTOS = 90
 # As disciplinas com poucos fragmentos úteis entram com TODOS os seus fragmentos;
 # a disciplina em COMPLETAR é sorteada até fechar TOTAL_FRAGMENTOS.
 MATERIAIS = {
-    "IA": [1, 2],          # Inteligência Artificial: Redes Neurais 2 e 3
-    "CP": [7, 8],          # Computação Paralela: openmp-nicolas, Modelagem de Programas Paralelos v2
+    "IA": [1, 2, 9],       # Inteligência Artificial: Redes Neurais 2 e 3, busca-heuristica-a-estrela
+    "CP": [7, 8, 10, 11],  # Computação Paralela: openmp-nicolas, Modelagem de Programas Paralelos v2,
+                           # Message Passing Interface, Tratamento de Mensagens MPI
     "SD": [6, 5, 4, 3],    # Sistemas Distribuídos: Broadcast partes 1 a 4
 }
 COMPLETAR = "SD"
